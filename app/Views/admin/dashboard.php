@@ -19,7 +19,9 @@ $cards = [
     ['Empréstimos ativos', $stats['emprestimos_ativos'], 'cash-stack', 'success'],
     ['Em análise', $stats['emprestimos_analise'], 'hourglass-split', 'warning'],
     ['Recusados', $stats['emprestimos_recusados'], 'x-circle', 'danger'],
-    ['Total emprestado', money($stats['total_emprestado']), 'bank', 'primary'],
+    ['Valor empréstimo', money($stats['total_emprestado']), 'bank', 'primary'],
+    ['Valor a pagar', money($stats['valor_a_pagar']), 'credit-card', 'warning'],
+    ['Lucro do mês', money($stats['lucro_mes']), 'graph-up-arrow', 'success'],
     ['Total recebido', money($stats['total_recebido']), 'currency-dollar', 'success'],
     ['Total a receber', money($stats['total_a_receber']), 'wallet2', 'info'],
     ['Parcelas vencidas', $stats['parcelas_vencidas'], 'calendar-x', 'danger'],
@@ -50,7 +52,53 @@ $cards = [
     <?php endforeach; ?>
 </div>
 
+<?php
+$graficoLargura = 900;
+$graficoAltura = 220;
+$graficoEsquerda = 42;
+$graficoDireita = 18;
+$graficoTopo = 24;
+$graficoBase = 188;
+$graficoUtil = $graficoBase - $graficoTopo;
+$valoresGrafico = array_merge($series['entradasMes'], $series['lucroMes']);
+$graficoMaximo = max(1.0, $valoresGrafico === [] ? 1.0 : max($valoresGrafico));
+$graficoPasso = ($graficoLargura - $graficoEsquerda - $graficoDireita) / max(1, count($series['diasMes']));
+$barrasGrafico = '';
+$pontosGrafico = [];
+$rotulosGrafico = '';
+foreach ($series['diasMes'] as $indice => $dia) {
+    $entrada = (float) $series['entradasMes'][$indice];
+    $lucro = (float) $series['lucroMes'][$indice];
+    $x = round($graficoEsquerda + $indice * $graficoPasso + $graficoPasso * 0.18, 2);
+    $larguraBarra = round(max(3, $graficoPasso * 0.52), 2);
+    $alturaBarra = round($entrada / $graficoMaximo * $graficoUtil, 2);
+    $yBarra = round($graficoBase - $alturaBarra, 2);
+    $barrasGrafico .= '<rect x="' . $x . '" y="' . $yBarra . '" width="' . $larguraBarra . '" height="' . $alturaBarra . '" rx="3" fill="rgba(13,59,102,.55)"><title>Dia ' . e($dia) . ': entradas ' . e(money($entrada)) . ', lucro ' . e(money($lucro)) . '</title></rect>';
+    $px = round($x + $larguraBarra / 2, 2);
+    $py = round($graficoBase - $lucro / $graficoMaximo * $graficoUtil, 2);
+    $pontosGrafico[] = $px . ',' . $py;
+    $rotulosGrafico .= '<text x="' . $px . '" y="' . ($graficoBase + 16) . '" text-anchor="middle" font-size="10" fill="#6c7685">' . e($dia) . '</text>';
+}
+$linhasGrafico = '';
+foreach ($pontosGrafico as $indice => $ponto) {
+    [$x, $y] = explode(',', $ponto);
+    $linhasGrafico .= '<circle cx="' . $x . '" cy="' . $y . '" r="3" fill="#198754" stroke="#fff" stroke-width="1"><title>Dia ' . e($series['diasMes'][$indice]) . ': lucro ' . e(money($series['lucroMes'][$indice])) . '</title></circle>';
+}
+?>
 <div class="row g-3 mt-1">
+    <div class="col-12"><div class="card card-erp h-100"><div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Lucros de todas as entradas do mês</span><span class="text-muted small">Juros contratuais, juros de mora e multas recebidos por dia</span></div><div class="card-body">
+        <div class="d-flex flex-wrap gap-3 small text-muted mb-2"><span><i class="bi bi-square-fill text-primary"></i> Entradas</span><span><i class="bi bi-graph-up text-success"></i> Lucro</span></div>
+        <svg class="w-100" viewBox="0 0 <?= $graficoLargura ?> <?= $graficoAltura ?>" role="img" aria-label="Gráfico de entradas e lucros por dia do mês" style="height:auto">
+            <line x1="<?= $graficoEsquerda ?>" y1="<?= $graficoBase ?>" x2="<?= $graficoLargura - $graficoDireita ?>" y2="<?= $graficoBase ?>" stroke="rgba(120,130,150,.35)" />
+            <line x1="<?= $graficoEsquerda ?>" y1="<?= $graficoTopo ?>" x2="<?= $graficoEsquerda ?>" y2="<?= $graficoBase ?>" stroke="rgba(120,130,150,.35)" />
+            <text x="<?= $graficoEsquerda - 6 ?>" y="<?= $graficoTopo + 4 ?>" text-anchor="end" font-size="10" fill="#6c7685"><?= e(money($graficoMaximo)) ?></text>
+            <text x="<?= $graficoEsquerda - 6 ?>" y="<?= $graficoBase + 4 ?>" text-anchor="end" font-size="10" fill="#6c7685">0</text>
+            <?= $barrasGrafico ?>
+            <polyline points="<?= e(implode(' ', $pontosGrafico)) ?>" fill="none" stroke="#198754" stroke-width="3" stroke-linejoin="round" />
+            <?= $linhasGrafico ?>
+            <?= $rotulosGrafico ?>
+        </svg>
+    </div></div></div>
     <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Empréstimos por mês e evolução da carteira</div><div class="card-body"><canvas id="chartEmprestimos" height="110"></canvas></div></div></div>
     <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Receitas x despesas mensais</div><div class="card-body"><canvas id="chartFinanceiro" height="110"></canvas></div></div></div>
     <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Pagamentos recebidos</div><div class="card-body"><canvas id="chartPagamentos" height="110"></canvas></div></div></div>

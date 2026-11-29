@@ -170,6 +170,7 @@ return [
         'ordem' => 'id DESC',
         'colunas' => ['nome', 'email', 'assunto', 'status', 'created_at'],
         'somenteLeitura' => true,
+        'podeExcluir' => true,
         'campos' => [
             'nome' => ['label' => 'Nome', 'tipo' => 'text'],
             'email' => ['label' => 'E-mail', 'tipo' => 'text'],

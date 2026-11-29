@@ -142,25 +142,47 @@ final class CreditController extends Controller
         $produto = Database::fetch('SELECT * FROM produtos_emprestimo WHERE id = ?', [$solicitacao['produto_id']]);
         $analises = Database::fetchAll('SELECT a.*, u.nome AS analista_nome FROM analises_credito a LEFT JOIN usuarios u ON u.id = a.analista_id WHERE a.solicitacao_id = ? ORDER BY a.id DESC', [$id]);
         $emprestimos = Database::fetchAll('SELECT * FROM emprestimos WHERE solicitacao_id = ? ORDER BY id DESC', [$id]);
+        $analiseAprovada = null;
+        foreach ($analises as $analise) {
+            if ($analise['decisao'] === 'APROVADA') {
+                $analiseAprovada = $analise;
+                break;
+            }
+        }
+        $podeGerarEmprestimo = $solicitacao['status'] === 'APROVADA';
+        foreach ($emprestimos as $emprestimo) {
+            if ($emprestimo['status'] !== 'CANCELADO') {
+                $podeGerarEmprestimo = false;
+                break;
+            }
+        }
         $simulacao = null;
         if ($request->method() === 'POST' && $this->validateCsrf($request)) {
             $valor = MathService::roundMoney((float) $request->input('valor_simular', $solicitacao['valor_solicitado']));
-            $parcelas = max(1, min(360, (int) $request->input('parcelas', (int) ($produto['prazo_max'] ?? 12))));
+            $parcelas = max(1, min(360, (int) $request->input('parcelas', (int) ($analiseAprovada['prazo_aprovado'] ?? ($produto['prazo_max'] ?? 12)))));
             $metodo = strtoupper((string) $request->input('metodo', $produto['metodo'] ?? 'PRICE'));
+            $jurosAdicionais = max(0.0, min(100.0, (float) $request->input('juros_adicionais', $analiseAprovada['taxa_mensal_adicional'] ?? 0)));
             if ($produto) {
-                $erros = LegalComplianceService::validateProduct($produto);
+                $taxaMensal = (float) $produto['taxa_mensal'] + $jurosAdicionais;
+                $erros = LegalComplianceService::validateProduct($this->produtoComTaxa($produto, $taxaMensal));
                 if ($erros !== []) {
                     $this->flash('Simulação bloqueada: ' . implode(' ', $erros), 'danger');
                 } else {
                     $simulacao = AmortizationService::simulate(
                         $valor,
-                        (float) $produto['taxa_mensal'],
+                        $taxaMensal,
                         $parcelas,
                         $metodo,
                         'MENSAL',
                         (int) ($produto['carencia_max'] ?? 0)
                     );
-                    $simulacao['entrada'] = ['valor' => $valor, 'parcelas' => $parcelas, 'metodo' => $metodo];
+                    $simulacao['entrada'] = [
+                        'valor' => $valor,
+                        'parcelas' => $parcelas,
+                        'metodo' => $metodo,
+                        'juros_adicionais' => $jurosAdicionais,
+                        'taxa_mensal' => $taxaMensal,
+                    ];
                 }
             }
         }
@@ -169,7 +191,9 @@ final class CreditController extends Controller
             'solicitacao' => $solicitacao,
             'produto' => $produto ?? [],
             'analises' => $analises,
+            'analiseAprovada' => $analiseAprovada,
             'emprestimos' => $emprestimos,
+            'podeGerarEmprestimo' => $podeGerarEmprestimo,
             'simulacao' => $simulacao,
         ]);
     }
@@ -255,6 +279,57 @@ final class CreditController extends Controller
         $this->redirect('/solicitacoes/' . $id);
     }
 
+    public function ajustarParcelasJuros(Request $request): void
+    {
+        $id = (int) $request->param('id', 0);
+        $this->denyIfMissing('analise', 'editar');
+        if (!$this->validateCsrf($request)) {
+            $this->flash('Token inválido.', 'danger');
+            $this->redirect('/solicitacoes/' . $id);
+        }
+        $solicitacao = Database::fetch('SELECT * FROM solicitacoes WHERE id = ?', [$id]);
+        if (!$solicitacao || $solicitacao['status'] !== 'APROVADA') {
+            $this->flash('Solicitação aprovada não localizada.', 'danger');
+            $this->redirect('/solicitacoes');
+        }
+        $produto = Database::fetch('SELECT * FROM produtos_emprestimo WHERE id = ?', [$solicitacao['produto_id']]);
+        $analise = Database::fetch('SELECT * FROM analises_credito WHERE solicitacao_id = ? AND decisao = ? ORDER BY id DESC LIMIT 1', [$id, 'APROVADA']);
+        if (!$produto || !$analise) {
+            $this->flash('Análise aprovada não localizada para ajuste.', 'danger');
+            $this->redirect('/solicitacoes/' . $id);
+        }
+        $parcelas = (int) $request->input('parcelas', 0);
+        $minimo = max(1, (int) ($produto['prazo_min'] ?? 1));
+        $maximo = min(360, (int) ($produto['prazo_max'] ?? 360));
+        if ($parcelas < $minimo || $parcelas > $maximo) {
+            $this->flash('Quantidade de parcelas fora dos limites do produto (' . $minimo . ' a ' . $maximo . ').', 'danger');
+            $this->redirect('/solicitacoes/' . $id);
+        }
+        $juros = MathService::roundMoney(max(0.0, min(100.0, (float) $request->input('juros_adicionais', 0))));
+        $taxaMensal = (float) $produto['taxa_mensal'] + $juros;
+        $erros = LegalComplianceService::validateProduct($this->produtoComTaxa($produto, $taxaMensal));
+        if ($erros !== []) {
+            $this->flash('Ajuste bloqueado pela validação jurídica: ' . implode(' ', $erros), 'danger');
+            $this->redirect('/solicitacoes/' . $id);
+        }
+        $nota = 'Ajuste: ' . $parcelas . ' parcelas e ' . number_format($juros, 2, ',', '.') . '% de juros adicionais ao mês.';
+        $justificativa = trim((string) ($analise['justificativa'] ?? ''));
+        if ($justificativa === '' || !str_contains($justificativa, $nota)) {
+            $justificativa = $justificativa === '' ? $nota : $justificativa . ' | ' . $nota;
+        }
+        Database::query(
+            'UPDATE analises_credito SET prazo_aprovado = ?, taxa_mensal_adicional = ?, justificativa = ?, updated_at = NOW() WHERE id = ?',
+            [$parcelas, $juros, $justificativa, (int) $analise['id']]
+        );
+        Audit::registrar('editar', 'analise', 'analises_credito', (int) $analise['id'], [
+            'solicitacao_id' => $id,
+            'parcelas' => $parcelas,
+            'juros_adicionais' => $juros,
+        ]);
+        $this->flash('Parcelas e juros ajustados. Gere o empréstimo para aplicar os novos parâmetros.');
+        $this->redirect('/solicitacoes/' . $id);
+    }
+
     /** @param array<string,mixed> $solicitacao @param array<string,mixed> $produto @return array<string,mixed>|null */
     private function garantirAnaliseAprovada(array $solicitacao, array $produto): ?array
     {
@@ -287,6 +362,98 @@ final class CreditController extends Controller
         return Database::fetch('SELECT * FROM analises_credito WHERE id = ?', [$analiseId]);
     }
 
+    private function garantirClienteParaSolicitacao(array $solicitacao): int
+    {
+        if (!empty($solicitacao['cliente_id'])) {
+            return (int) $solicitacao['cliente_id'];
+        }
+
+        $documento = DocumentValidator::onlyDigits((string) ($solicitacao['cpf_cnpj'] ?? ''));
+        $documentoOriginal = trim((string) ($solicitacao['cpf_cnpj'] ?? ''));
+        $existente = null;
+        if ($documento !== '') {
+            $existente = Database::fetch(
+                'SELECT id FROM clientes WHERE cpf_cnpj IN (?, ?) LIMIT 1',
+                [$documento, $documentoOriginal]
+            );
+        }
+
+        if ($existente !== null) {
+            $clienteId = (int) $existente['id'];
+            Database::query(
+                'UPDATE solicitacoes SET cliente_id = ?, updated_at = NOW() WHERE id = ? AND cliente_id IS NULL',
+                [$clienteId, (int) $solicitacao['id']]
+            );
+            Audit::registrar('editar', 'solicitacoes', 'solicitacoes', (int) $solicitacao['id'], ['cliente_id' => $clienteId, 'origem' => 'geracao_emprestimo']);
+            return $clienteId;
+        }
+
+        $tipo = in_array((string) ($solicitacao['tipo_cliente'] ?? ''), ['PF', 'PJ'], true)
+            ? (string) $solicitacao['tipo_cliente']
+            : 'PF';
+        $nome = trim((string) ($solicitacao['nome'] ?? ''));
+        $documento = $documento !== '' ? $documento : $documentoOriginal;
+        if ($nome === '' || $documento === '') {
+            throw new \RuntimeException('Não foi possível identificar o cliente da solicitação para gerar o empréstimo.');
+        }
+
+        $aceite = null;
+        if (preg_match('/Aceite LGPD registrado em (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/', (string) ($solicitacao['observacoes'] ?? ''), $correspondencia) === 1) {
+            $aceite = $correspondencia[1];
+        }
+        $observacoes = 'Cliente criado automaticamente na geração do empréstimo a partir da solicitação ' . (string) ($solicitacao['protocolo'] ?? '');
+        if (!empty($solicitacao['finalidade'])) {
+            $observacoes .= ' | Finalidade: ' . (string) $solicitacao['finalidade'];
+        }
+
+        $clienteId = Database::transaction(function () use ($tipo, $nome, $documento, $solicitacao, $aceite, $observacoes): int {
+            Database::query(
+                'INSERT INTO clientes (tipo, codigo, nome, cpf_cnpj, email, telefone, status, observacoes, consentimento_lgpd, consentimento_at, created_by, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                [
+                    $tipo,
+                    'CLI-' . strtoupper(bin2hex(random_bytes(4))),
+                    $nome,
+                    $documento,
+                    !empty($solicitacao['email']) ? mb_strtolower((string) $solicitacao['email']) : null,
+                    !empty($solicitacao['telefone']) ? (string) $solicitacao['telefone'] : null,
+                    'ativo',
+                    $observacoes,
+                    $aceite !== null ? 1 : 0,
+                    $aceite,
+                    Auth::id(),
+                ]
+            );
+            $id = (int) Database::pdo()->lastInsertId();
+            if ($tipo === 'PF') {
+                Database::query(
+                    'INSERT INTO clientes_pf (cliente_id, nome_completo, renda_mensal) VALUES (?, ?, ?)',
+                    [$id, $nome, (float) ($solicitacao['renda_faturamento'] ?? 0)]
+                );
+            } else {
+                Database::query(
+                    'INSERT INTO clientes_pj (cliente_id, razao_social, faturamento_mensal) VALUES (?, ?, ?)',
+                    [$id, $nome, (float) ($solicitacao['renda_faturamento'] ?? 0)]
+                );
+            }
+            if ($aceite !== null) {
+                Database::query(
+                    'INSERT INTO consentimentos_lgpd (cliente_id, titular_nome, titular_documento, finalidade, consentido, origem, created_at)
+                     VALUES (?, ?, ?, ?, 1, ?, ?)',
+                    [$id, $nome, $documento, 'Cadastro, análise de crédito e gestão contratual', 'site', $aceite]
+                );
+            }
+            Database::query(
+                'UPDATE solicitacoes SET cliente_id = ?, updated_at = NOW() WHERE id = ? AND cliente_id IS NULL',
+                [$id, (int) $solicitacao['id']]
+            );
+            return $id;
+        });
+
+        Audit::registrar('criar', 'clientes', 'clientes', $clienteId, ['solicitacao_id' => (int) $solicitacao['id'], 'origem' => 'geracao_emprestimo']);
+        return $clienteId;
+    }
+
     public function converterEmprestimo(Request $request): void
     {
         $id = (int) $request->param('id', 0);
@@ -300,8 +467,8 @@ final class CreditController extends Controller
             $this->flash('Solicitação não está aprovada.', 'danger');
             $this->redirect('/solicitacoes');
         }
-        if ((int) Database::scalar('SELECT COUNT(*) FROM emprestimos WHERE solicitacao_id = ?', [$id]) > 0) {
-            $this->flash('Esta solicitação já foi convertida em empréstimo.', 'warning');
+        if ((int) Database::scalar("SELECT COUNT(*) FROM emprestimos WHERE solicitacao_id = ? AND status <> 'CANCELADO'", [$id]) > 0) {
+            $this->flash('Esta solicitação já possui empréstimo ativo.', 'warning');
             $this->redirect('/solicitacoes/' . $id);
         }
         $produto = Database::fetch('SELECT * FROM produtos_emprestimo WHERE id = ?', [$solicitacao['produto_id']]);
@@ -320,21 +487,26 @@ final class CreditController extends Controller
 
         $valor = MathService::roundMoney((float) $analise['valor_aprovado']);
         $parcelas = (int) $analise['prazo_aprovado'];
-        $taxaMensal = MathService::roundMoney((float) $produto['taxa_mensal']);
-        $taxaAnual = (float) ($produto['taxa_anual'] ?? 0) > 0
-            ? MathService::roundMoney((float) $produto['taxa_anual'])
-            : MathService::roundMoney((pow(1 + $taxaMensal / 100, 12) - 1) * 100);
+        $taxaMensal = MathService::roundMoney((float) $produto['taxa_mensal'] + (float) ($analise['taxa_mensal_adicional'] ?? 0));
+        $produtoAjustado = $this->produtoComTaxa($produto, $taxaMensal);
+        $erros = LegalComplianceService::validateProduct($produtoAjustado);
+        if ($erros !== []) {
+            $this->flash('Geração bloqueada pela validação jurídica: ' . implode(' ', $erros), 'danger');
+            $this->redirect('/solicitacoes/' . $id);
+        }
+        $taxaAnual = MathService::roundMoney((float) ($produtoAjustado['taxa_anual'] ?? 0));
         $liberacao = date('Y-m-d');
         $primeiro = date('Y-m-d', strtotime('+1 month'));
         $simulacao = AmortizationService::simulate($valor, $taxaMensal, $parcelas, (string) $produto['metodo'], 'MENSAL', 0, $primeiro);
+        $clienteId = $this->garantirClienteParaSolicitacao($solicitacao);
 
-        $emprestimoId = Database::transaction(function () use ($solicitacao, $produto, $valor, $parcelas, $taxaMensal, $taxaAnual, $liberacao, $primeiro, $simulacao): int {
+        $emprestimoId = Database::transaction(function () use ($clienteId, $solicitacao, $produto, $valor, $parcelas, $taxaMensal, $taxaAnual, $liberacao, $primeiro, $simulacao): int {
             $numero = 'EMP-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(4)));
             Database::query(
                 'INSERT INTO emprestimos (numero, cliente_id, solicitacao_id, produto_id, tipo_cliente, valor_solicitado, valor_aprovado, taxa_mensal, taxa_anual, metodo, parcelas, frequencia, data_liberacao, primeiro_vencimento, carencia_dias, valor_parcela, valor_juros, total_a_pagar, status, aprovado_por, aprovado_em, created_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
                 [
-                    $numero, $solicitacao['cliente_id'], $solicitacao['id'], $produto['id'], $solicitacao['tipo_cliente'],
+                    $numero, $clienteId, $solicitacao['id'], $produto['id'], $solicitacao['tipo_cliente'],
                     $solicitacao['valor_solicitado'], $valor, $taxaMensal, $taxaAnual, $produto['metodo'], $parcelas,
                     'MENSAL', $liberacao, $primeiro, 0, $simulacao['parcela'], MathService::roundMoney((float) $simulacao['juros_total']), $simulacao['total'], 'LIBERADO', Auth::id(), date('Y-m-d H:i:s'),
                 ]
@@ -481,5 +653,12 @@ final class CreditController extends Controller
             return '';
         }
         return ' Também foram excluídos: ' . implode(', ', $removidos) . '.';
+    }
+
+    private function produtoComTaxa(array $produto, float $taxaMensal): array
+    {
+        $produto['taxa_mensal'] = MathService::roundMoney($taxaMensal);
+        $produto['taxa_anual'] = MathService::roundMoney((pow(1 + $taxaMensal / 100, 12) - 1) * 100);
+        return $produto;
     }
 }

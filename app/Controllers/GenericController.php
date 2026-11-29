@@ -209,7 +209,7 @@ final class GenericController extends Controller
         $recurso = (string) $request->param('recurso');
         $id = (int) $request->param('id', 0);
         $this->denyIfMissing($def['modulo'], 'excluir');
-        if (!empty($def['somenteLeitura']) || !$this->validateCsrf($request)) {
+        if ((!empty($def['somenteLeitura']) && empty($def['podeExcluir'])) || !$this->validateCsrf($request)) {
             $this->flash('Exclusão não autorizada.', 'danger');
             $this->redirect('/gerenciar/' . $recurso);
         }

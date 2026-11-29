@@ -12,7 +12,7 @@ INSERT IGNORE INTO permissoes (modulo, acao, descricao) VALUES
  ('clientes','ver','Visualizar clientes'),('clientes','criar','Cadastrar clientes'),('clientes','editar','Editar clientes'),('clientes','excluir','Excluir clientes'),('clientes','exportar','Exportar clientes'),
  ('solicitacoes','ver','Visualizar solicitações'),('solicitacoes','criar','Criar solicitações'),('solicitacoes','editar','Editar solicitações'),('solicitacoes','excluir','Excluir solicitações'),
  ('analise','ver','Visualizar análise de crédito'),('analise','criar','Iniciar análise'),('analise','editar','Editar análise'),('analise','aprovar','Aprovar crédito'),('analise','cancelar','Cancelar análise'),
- ('emprestimos','ver','Visualizar empréstimos'),('emprestimos','criar','Criar empréstimos'),('emprestimos','editar','Editar empréstimos'),('emprestimos','cancelar','Cancelar empréstimos'),('emprestimos','aprovar','Aprovar empréstimos'),
+ ('emprestimos','ver','Visualizar empréstimos'),('emprestimos','criar','Criar empréstimos'),('emprestimos','editar','Editar empréstimos'),('emprestimos','excluir','Excluir empréstimos'),('emprestimos','cancelar','Cancelar empréstimos'),('emprestimos','aprovar','Aprovar empréstimos'),
  ('contratos','ver','Visualizar contratos'),('contratos','criar','Gerar contratos'),('contratos','editar','Editar contratos'),('contratos','exportar','Baixar contratos'),
  ('parcelas','ver','Visualizar parcelas'),('parcelas','editar','Editar parcelas'),('parcelas','cancelar','Cancelar parcelas'),
  ('pagamentos','ver','Visualizar pagamentos'),('pagamentos','criar','Registrar pagamentos'),('pagamentos','cancelar','Estornar pagamentos'),('pagamentos','exportar','Exportar pagamentos'),

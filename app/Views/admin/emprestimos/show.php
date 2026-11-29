@@ -2,6 +2,8 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div><h2 class="page-title"><?= e($titulo) ?></h2><div class="page-subtitle"><?= e($emprestimo['cliente_nome']) ?> · <?= e(DocumentValidator::formatar($emprestimo['cpf_cnpj'])) ?></div></div>
     <div class="d-flex gap-2"><a href="<?= e(base_url('/emprestimos')) ?>" class="btn btn-outline-secondary">Voltar</a>
+    <?php if (can('emprestimos', 'editar')): ?><a href="<?= e(base_url('/emprestimos/' . $emprestimo['id'] . '/editar')) ?>" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Editar</a><?php endif; ?>
+    <?php if (can('emprestimos', 'excluir')): ?><a href="<?= e(base_url('/emprestimos/' . $emprestimo['id'] . '/confirmar-exclusao')) ?>" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Excluir</a><?php endif; ?>
     <?php if (can('renegociacoes', 'criar') && !in_array($emprestimo['status'], ['QUITADO', 'CANCELADO'], true)): ?><a href="<?= e(base_url('/renegociacoes/novo?emprestimo_id=' . $emprestimo['id'])) ?>" class="btn btn-outline-primary">Renegociar</a><?php endif; ?>
     <?php if (can('emprestimos', 'cancelar') && !in_array($emprestimo['status'], ['QUITADO', 'CANCELADO'], true)): ?><form method="post" action="<?= e(base_url('/emprestimos/' . $emprestimo['id'] . '/cancelar')) ?>"><?= csrf_field() ?><button class="btn btn-outline-danger" data-confirm="Cancelar empréstimo?">Cancelar</button></form><?php endif; ?></div>
 </div>

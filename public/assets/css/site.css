@@ -19,7 +19,8 @@
 }
 
 .site-body .navbar-brand { font-weight: 800; letter-spacing: .2px; display: flex; align-items: center; gap: 10px; }
-.site-body .navbar-brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .25); }
+.site-body .navbar-brand-logo { max-height: 36px; max-width: 150px; object-fit: contain; }
+.site-body .navbar-brand-nome { line-height: 1.2; }
 .site-body .nav-link { color: rgba(255, 255, 255, .86) !important; font-weight: 500; padding-inline: .75rem !important; }
 .site-body .nav-link:hover, .site-body .nav-link:focus { color: #fff !important; }
 .site-body .btn-cta { background: var(--site-accent); border-color: var(--site-accent); color: #173044; font-weight: 700; }
@@ -135,6 +136,9 @@
 .site-body .site-footer a { color: rgba(255, 255, 255, .78); text-decoration: none; display: inline-block; margin: 3px 0; }
 .site-body .site-footer a:hover { color: var(--site-accent); }
 .site-body .site-footer-bottom { border-top: 1px solid rgba(255, 255, 255, .12); margin-top: 32px; padding-top: 18px; font-size: .85rem; }
+.site-body .btn-voltar-topo { position: fixed; right: 22px; bottom: 22px; z-index: 1050; width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--site-accent); color: #173044; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
+.site-body .btn-voltar-topo.visivel { opacity: 1; visibility: visible; transform: none; }
+.site-body .btn-voltar-topo:hover { filter: brightness(1.05); }
 
 @media (max-width: 767.98px) {
     .site-hero { padding: 64px 0 72px; }

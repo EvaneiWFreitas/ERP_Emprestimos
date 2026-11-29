@@ -23,8 +23,8 @@ $faviconPath = (string) ($cfgSite['favicon_path'] ?? config('favicon_path', ''))
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
 <div class="container">
 <a class="navbar-brand" href="<?= e(base_url('/site')) ?>">
-<span class="navbar-brand-mark"><i class="bi bi-bank2"></i></span>
-<span><?php if ($logoPath !== ''): ?><img src="<?= e(asset($logoPath)) ?>" alt="<?= e($siteTitulo) ?>" style="max-height:36px"><?php else: ?><?= e($siteTitulo) ?><?php endif; ?></span>
+<?php if ($logoPath !== ''): ?><img src="<?= e(asset($logoPath)) ?>" alt="Logo <?= e($siteTitulo) ?>" class="navbar-brand-logo"><?php endif; ?>
+<span class="navbar-brand-nome"><?= e($siteTitulo) ?></span>
 </a>
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navSite" aria-controls="navSite" aria-expanded="false" aria-label="Abrir menu"><span class="navbar-toggler-icon"></span></button>
 <div class="collapse navbar-collapse" id="navSite">
@@ -39,7 +39,7 @@ $faviconPath = (string) ($cfgSite['favicon_path'] ?? config('favicon_path', ''))
 <?php endforeach; ?>
 <li class="nav-item"><a class="nav-link" href="<?= e(base_url('/site#contato')) ?>">Contato</a></li>
 <li class="nav-item ms-lg-2"><a class="btn btn-cta btn-sm" href="<?= e(base_url('/site#contratacao')) ?>"><i class="bi bi-pencil-square me-1"></i>Contratar online</a></li>
-<?php if (Auth::check()): ?><li class="nav-item"><a class="nav-link" href="<?= e(base_url('/dashboard')) ?>">Painel</a></li><?php else: ?><li class="nav-item"><a class="nav-link small" href="<?= e(base_url('/login')) ?>">Área restrita</a></li><?php endif; ?>
+<?php if (Auth::check()): ?><li class="nav-item ms-lg-3"><a class="nav-link fs-5" href="<?= e(base_url('/dashboard')) ?>" title="Área Administrativa" aria-label="Área Administrativa"><i class="bi bi-lock"></i></a></li><?php else: ?><li class="nav-item"><a class="nav-link small" href="<?= e(base_url('/login')) ?>">Área restrita</a></li><?php endif; ?>
 </ul>
 </div>
 </div>
@@ -54,11 +54,12 @@ $faviconPath = (string) ($cfgSite['favicon_path'] ?? config('favicon_path', ''))
 <div class="col-lg-5"><h5><?= e($siteTitulo) ?></h5><p class="mb-0"><?= e($siteDescricao) ?></p></div>
 <div class="col-6 col-lg-2"><h6 class="text-white fw-bold">Navegação</h6><a href="<?= e(base_url('/site')) ?>">Início</a><br><a href="<?= e(base_url('/site#servicos')) ?>">Serviços</a><br><a href="<?= e(base_url('/site#simulador')) ?>">Simulador</a></div>
 <div class="col-6 col-lg-2"><h6 class="text-white fw-bold">Institucional</h6><a href="<?= e(base_url('/site/pagina/sobre')) ?>">Sobre</a><br><a href="<?= e(base_url('/site/pagina/privacidade')) ?>">Privacidade</a><br><a href="<?= e(base_url('/site/pagina/termos')) ?>">Termos</a></div>
-<div class="col-lg-3"><h6 class="text-white fw-bold">Atendimento</h6><a href="<?= e(base_url('/site#contato')) ?>">Fale conosco</a><br><a href="<?= e(base_url('/login')) ?>">Área restrita</a></div>
+<div class="col-lg-3"><h6 class="text-white fw-bold">Atendimento</h6><a href="<?= e(base_url('/site#contato')) ?>">Fale conosco</a><br><a href="<?= e(base_url('/login')) ?>">Área Administrativa</a></div>
 </div>
 <div class="site-footer-bottom d-flex flex-wrap justify-content-between gap-2"><span>© <?= date('Y') ?> <?= e($siteTitulo) ?>. Todos os direitos reservados.</span><span>Crédito responsável com transparência.</span></div>
 </div>
 </footer>
+<button type="button" class="btn-voltar-topo" title="Voltar ao topo" aria-label="Voltar ao topo"><i class="bi bi-arrow-up"></i></button>
 <script>
 (function () {
     var documento = document.getElementById('contratar_documento');
@@ -68,6 +69,18 @@ $faviconPath = (string) ($cfgSite['favicon_path'] ?? config('favicon_path', ''))
         var digitos = documento.value.replace(/\D+/g, '');
         if (digitos.length === 14) tipo.value = 'PJ';
         if (digitos.length === 11) tipo.value = 'PF';
+    });
+})();
+(function () {
+    var botaoTopo = document.querySelector('.btn-voltar-topo');
+    if (!botaoTopo) return;
+    var alternar = function () {
+        botaoTopo.classList.toggle('visivel', window.scrollY > 240);
+    };
+    window.addEventListener('scroll', alternar, { passive: true });
+    alternar();
+    botaoTopo.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 })();
 </script>

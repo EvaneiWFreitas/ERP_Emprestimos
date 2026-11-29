@@ -47,7 +47,13 @@
                                     </form>
                                 <?php endif; ?>
                             <?php else: ?>
-                                <span class="text-muted small">Somente leitura</span>
+                                <?php if (!empty($def['podeExcluir']) && can($def['modulo'], 'excluir')): ?>
+                                    <form method="post" class="d-inline" action="<?= e(base_url('/gerenciar/' . $recurso . '/' . $row['id'] . '/excluir')) ?>">
+                                        <?= csrf_field() ?><button class="btn btn-sm btn-outline-danger" data-confirm="Excluir esta mensagem?" title="Excluir"><i class="bi bi-trash"></i> Excluir</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="text-muted small">Somente leitura</span>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </td>
                     </tr>

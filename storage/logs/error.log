@@ -149,3 +149,52 @@ Stack trace:
 [29-Nov-2026 10:18:54 America/Sao_Paulo] PHP Warning:  Undefined variable $fantasia in C:\xampp\htdocs\ERP_Emprestimos\app\Views\layouts\admin.php on line 44
 [29-Nov-2026 10:18:59 America/Sao_Paulo] PHP Warning:  Undefined variable $fantasia in C:\xampp\htdocs\ERP_Emprestimos\app\Views\layouts\admin.php on line 44
 [29-Nov-2026 10:24:04 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:29:32 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:35:11 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:35:11 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:52:02 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:52:02 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:01:31 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:01:31 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:08:10 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:15:21 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:15:21 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:17:26 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 11:17:26 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 11:19:03 America/Sao_Paulo] Exceção não tratada: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'cliente_id' cannot be null em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:63
+[29-Nov-2026 11:19:41 America/Sao_Paulo] Exceção não tratada: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'cliente_id' cannot be null em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:63
+[29-Nov-2026 11:20:27 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:20:54 America/Sao_Paulo] Exceção não tratada: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'cliente_id' cannot be null em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:63
+[29-Nov-2026 11:21:15 America/Sao_Paulo] Exceção não tratada: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'cliente_id' cannot be null em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:63
+[29-Nov-2026 11:26:54 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:26:54 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:32:03 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 11:34:04 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 11:34:04 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 12:37:34 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 12:37:35 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 12:38:21 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 12:38:21 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 12:40:12 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 12:40:12 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 14:32:27 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:32:27 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:37:34 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:39:03 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 14:39:03 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 14:42:44 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:49:24 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:49:24 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:50:19 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 14:50:19 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 14:54:30 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 14:58:45 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 14:58:45 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 14:59:32 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:11:49 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:11:49 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:16:56 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:21:57 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:21:57 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:28:41 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 15:28:41 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.

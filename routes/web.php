@@ -66,6 +66,7 @@ $router->post('/solicitacoes/salvar', [CreditController::class, 'salvar'], [Auth
 $router->get('/solicitacoes/{id}', [CreditController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->post('/solicitacoes/{id}', [CreditController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/analisar', [CreditController::class, 'analisar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/solicitacoes/{id}/ajustar-parcelas', [CreditController::class, 'ajustarParcelasJuros'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/converter', [CreditController::class, 'converterEmprestimo'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/status', [CreditController::class, 'atualizarStatus'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->get('/solicitacoes/{id}/confirmar-exclusao', [CreditController::class, 'confirmarExclusao'], [AuthMiddleware::class, LicenseMiddleware::class]);
@@ -78,6 +79,10 @@ $router->post('/contratacoes-online/{id}/excluir', [ContratacaoOnlineController:
 $router->get('/contratacoes-online/{id}', [ContratacaoOnlineController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
 
 $router->get('/emprestimos', [EmprestimoController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/emprestimos/{id}/editar', [EmprestimoController::class, 'edit'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/emprestimos/{id}/confirmar-exclusao', [EmprestimoController::class, 'confirmarExclusao'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/emprestimos/{id}/salvar', [EmprestimoController::class, 'salvar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/emprestimos/{id}/excluir', [EmprestimoController::class, 'excluir'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->get('/emprestimos/{id}', [EmprestimoController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->post('/emprestimos/{id}/cancelar', [EmprestimoController::class, 'cancelar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 

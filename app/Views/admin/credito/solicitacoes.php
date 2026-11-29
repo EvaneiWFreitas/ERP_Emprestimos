@@ -9,7 +9,7 @@
     <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
 </form>
 <div class="table-responsive"><table class="table table-hover table-erp datatable w-100">
-<thead><tr><th>Protocolo</th><th>Cliente</th><th>Produto</th><th>Valor</th><th>Origem</th><th>Status</th><th>Análises</th><th>Criada em</th></tr></thead>
+<thead><tr><th>Protocolo</th><th>Cliente</th><th>Produto</th><th>Valor</th><th>Origem</th><th>Status</th><th>Análises</th><th>Criada em</th><th class="text-end">Ações</th></tr></thead>
 <tbody>
 <?php foreach ($rows as $row): ?>
 <tr>
@@ -21,6 +21,7 @@
     <td><span class="badge bg-<?= in_array($row['status'], ['APROVADA'], true) ? 'success' : ($row['status'] === 'REPROVADA' ? 'danger' : 'warning') ?>"><?= e($row['status']) ?></span></td>
     <td><?= (int) $row['analises'] ?></td>
     <td><?= e(data_br($row['created_at'])) ?></td>
+    <td class="text-end text-nowrap"><?php if (can('solicitacoes', 'excluir')): ?><a href="<?= e(base_url('/solicitacoes/' . $row['id'] . '/confirmar-exclusao')) ?>" class="btn btn-sm btn-outline-danger" title="Excluir solicitação"><i class="bi bi-trash me-1"></i>Excluir</a><?php endif; ?></td>
 </tr>
 <?php endforeach; ?>
 </tbody>

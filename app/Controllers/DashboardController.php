@@ -23,6 +23,7 @@ final class DashboardController extends Controller
             'emprestimos_aprovados' => (int) Database::scalar("SELECT COUNT(*) FROM emprestimos WHERE status IN ('APROVADO','LIBERADO')"),
             'emprestimos_recusados' => (int) Database::scalar("SELECT COUNT(*) FROM solicitacoes WHERE status = 'REPROVADA'"),
             'total_emprestado' => (float) Database::scalar("SELECT COALESCE(SUM(valor_aprovado),0) FROM emprestimos WHERE status NOT IN ('CANCELADO','ANALISE')"),
+            'valor_a_pagar' => (float) Database::scalar("SELECT COALESCE(SUM(total_a_pagar),0) FROM emprestimos WHERE status NOT IN ('CANCELADO','ANALISE')"),
             'total_recebido' => (float) Database::scalar("SELECT COALESCE(SUM(valor),0) FROM pagamentos WHERE status = 'CONFIRMADO'"),
             'total_a_receber' => (float) Database::scalar("SELECT COALESCE(SUM(GREATEST(valor_parcela - valor_pago, 0)),0) FROM parcelas WHERE situacao NOT IN ('PAGA','CANCELADA','RENEGOCIADA')"),
             'parcelas_vencidas' => (int) Database::scalar("SELECT COUNT(*) FROM parcelas WHERE vencimento < ? AND situacao NOT IN ('PAGA','CANCELADA','RENEGOCIADA')", [$hoje]),
@@ -61,12 +62,25 @@ final class DashboardController extends Controller
         );
         $overdueByMonth = Database::fetchAll(
             "SELECT DATE_FORMAT(vencimento, '%Y-%m') AS mes,
-             SUM(CASE WHEN vencimento < CURDATE() AND situacao NOT IN ('PAGA','CANCELADA') THEN 1 ELSE 0 END) AS atrasadas,
-             COUNT(*) AS total FROM parcelas WHERE vencimento >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
-             GROUP BY mes ORDER BY mes"
+              SUM(CASE WHEN vencimento < CURDATE() AND situacao NOT IN ('PAGA','CANCELADA') THEN 1 ELSE 0 END) AS atrasadas,
+              COUNT(*) AS total FROM parcelas WHERE vencimento >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+              GROUP BY mes ORDER BY mes"
+        );
+        $profitByDay = Database::fetchAll(
+            "SELECT DAY(p.data_pagamento) AS dia,
+              COALESCE(SUM(p.valor),0) AS entradas,
+              COALESCE(SUM(p.juros_mora + p.multa - p.desconto),0) +
+              COALESCE(SUM(CASE WHEN pa.situacao = 'PAGA' AND p.id = (
+                  SELECT MIN(p2.id) FROM pagamentos p2 WHERE p2.parcela_id = pa.id AND p2.status = 'CONFIRMADO'
+              ) THEN pa.valor_juros ELSE 0 END),0) AS lucro
+             FROM pagamentos p LEFT JOIN parcelas pa ON pa.id = p.parcela_id
+             WHERE p.status = 'CONFIRMADO'
+               AND p.data_pagamento >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+               AND p.data_pagamento < DATE_ADD(DATE_FORMAT(CURDATE(), '%Y-%m-01'), INTERVAL 1 MONTH)
+             GROUP BY dia ORDER BY dia"
         );
 
-        $series = ['labels' => [], 'emprestimos' => [], 'receitas' => [], 'despesas' => [], 'pagamentos' => [], 'inadimplencia' => [], 'carteira' => []];
+        $series = ['labels' => [], 'emprestimos' => [], 'receitas' => [], 'despesas' => [], 'pagamentos' => [], 'inadimplencia' => [], 'carteira' => [], 'diasMes' => [], 'entradasMes' => [], 'lucroMes' => []];
         $acumulado = 0.0;
         foreach ($months as $month) {
             $label = date('m/Y', strtotime($month . '-01'));
@@ -85,6 +99,17 @@ final class DashboardController extends Controller
             $series['inadimplencia'][] = $totalParcels > 0 ? round($overdue / $totalParcels * 100, 2) : 0;
             $series['carteira'][] = round($acumulado, 2);
         }
+
+        $lucroMes = 0.0;
+        for ($dia = 1; $dia <= (int) date('j'); $dia++) {
+            $entrada = self::pickDia($profitByDay, $dia, 'entradas');
+            $lucro = max(0.0, self::pickDia($profitByDay, $dia, 'lucro'));
+            $series['diasMes'][] = str_pad((string) $dia, 2, '0', STR_PAD_LEFT);
+            $series['entradasMes'][] = round($entrada, 2);
+            $series['lucroMes'][] = round($lucro, 2);
+            $lucroMes += $lucro;
+        }
+        $stats['lucro_mes'] = round($lucroMes, 2);
 
         $recentLoans = Database::fetchAll(
             'SELECT e.id, e.numero, e.valor_aprovado, e.status, e.data_liberacao, c.nome AS cliente
@@ -108,13 +133,16 @@ final class DashboardController extends Controller
             : [];
 
         if (!can('relatorios', 'ver') && !can('financeiro', 'ver') && !can('emprestimos', 'ver')) {
-            foreach (['emprestimos_ativos', 'emprestimos_analise', 'emprestimos_aprovados', 'emprestimos_recusados', 'total_emprestado', 'total_recebido', 'total_a_receber', 'parcelas_vencidas', 'valores_atraso', 'juros_recebidos', 'multas_recebidas', 'contratos_ativos'] as $chave) {
+            foreach (['emprestimos_ativos', 'emprestimos_analise', 'emprestimos_aprovados', 'emprestimos_recusados', 'total_emprestado', 'valor_a_pagar', 'total_recebido', 'total_a_receber', 'parcelas_vencidas', 'valores_atraso', 'juros_recebidos', 'multas_recebidas', 'lucro_mes', 'contratos_ativos'] as $chave) {
                 $stats[$chave] = 0;
             }
             $stats['saldo_financeiro'] = 0.0;
             $stats['inadimplencia'] = 0.0;
             foreach (['emprestimos', 'receitas', 'despesas', 'pagamentos', 'inadimplencia', 'carteira'] as $chave) {
                 $series[$chave] = array_fill(0, count($series['labels']), 0);
+            }
+            foreach (['entradasMes', 'lucroMes'] as $chave) {
+                $series[$chave] = array_fill(0, count($series['diasMes']), 0);
             }
             $recentLoans = [];
             $upcoming = [];
@@ -137,6 +165,17 @@ final class DashboardController extends Controller
     {
         foreach ($rows as $row) {
             if (($row['mes'] ?? '') === $month) {
+                return (float) ($row[$field] ?? 0);
+            }
+        }
+        return 0.0;
+    }
+
+    /** @param array<int,array<string,mixed>> $rows */
+    private static function pickDia(array $rows, int $dia, string $field): float
+    {
+        foreach ($rows as $row) {
+            if ((int) ($row['dia'] ?? 0) === $dia) {
                 return (float) ($row[$field] ?? 0);
             }
         }

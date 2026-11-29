@@ -41,14 +41,17 @@
     </div></div></div>
 </div>
 <div class="card card-erp mt-3"><div class="card-body">
-    <?php if (($vinculos['preservados']['emprestimos'] ?? 0) > 0): ?>
-        <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" id="confirmar_vinculo" name="confirmar_vinculo" value="1" required>
-            <label class="form-check-label" for="confirmar_vinculo">Confirmo que os empréstimos existentes continuarão sem vínculo com esta solicitação.</label>
+    <form method="post" action="<?= e(base_url('/solicitacoes/' . $solicitacao['id'] . '/excluir')) ?>">
+        <?= csrf_field() ?>
+        <?php if (($vinculos['preservados']['emprestimos'] ?? 0) > 0): ?>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="confirmar_vinculo" name="confirmar_vinculo" value="1" required>
+                <label class="form-check-label" for="confirmar_vinculo">Confirmo que os empréstimos existentes continuarão sem vínculo com esta solicitação.</label>
+            </div>
+        <?php endif; ?>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-danger"><i class="bi bi-trash me-1"></i>Sim, excluir definitivamente</button>
+            <a href="<?= e(base_url('/solicitacoes')) ?>" class="btn btn-outline-secondary">Não, voltar para a lista</a>
         </div>
-    <?php endif; ?>
-    <div class="d-flex flex-wrap gap-2">
-        <form method="post" action="<?= e(base_url('/solicitacoes/' . $solicitacao['id'] . '/excluir')) ?>"><?= csrf_field() ?><button class="btn btn-danger"><i class="bi bi-trash me-1"></i>Sim, excluir definitivamente</button></form>
-        <a href="<?= e(base_url('/solicitacoes')) ?>" class="btn btn-outline-secondary">Não, voltar para a lista</a>
-    </div>
+    </form>
 </div></div>
