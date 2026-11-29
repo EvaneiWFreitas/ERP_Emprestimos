@@ -16,7 +16,8 @@ INSERT IGNORE INTO permissoes (modulo, acao, descricao) VALUES
  ('contratos','ver','Visualizar contratos'),('contratos','criar','Gerar contratos'),('contratos','editar','Editar contratos'),('contratos','exportar','Baixar contratos'),
  ('parcelas','ver','Visualizar parcelas'),('parcelas','editar','Editar parcelas'),('parcelas','cancelar','Cancelar parcelas'),
  ('pagamentos','ver','Visualizar pagamentos'),('pagamentos','criar','Registrar pagamentos'),('pagamentos','cancelar','Estornar pagamentos'),('pagamentos','exportar','Exportar pagamentos'),
- ('cobrancas','ver','Visualizar cobranças'),('cobrancas','criar','Registrar cobranças'),('cobrancas','editar','Editar cobranças'),
+  ('cobrancas','ver','Visualizar cobranças'),('cobrancas','criar','Registrar cobranças'),('cobrancas','editar','Editar cobranças'),
+  ('renegociacoes','ver','Visualizar renegociações'),('renegociacoes','criar','Registrar renegociações'),('renegociacoes','editar','Editar e reprovar renegociações'),('renegociacoes','aprovar','Aprovar renegociações'),
  ('financeiro','ver','Visualizar financeiro'),('financeiro','criar','Lançar movimentações'),('financeiro','editar','Editar movimentações'),('financeiro','cancelar','Cancelar lançamentos'),('financeiro','exportar','Exportar financeiro'),
  ('relatorios','ver','Visualizar relatórios'),('relatorios','exportar','Exportar relatórios'),
  ('usuarios','ver','Visualizar usuários'),('usuarios','criar','Criar usuários'),('usuarios','editar','Editar usuários'),('usuarios','excluir','Excluir usuários'),
@@ -38,8 +39,12 @@ INSERT IGNORE INTO perfil_permissao (perfil_id, permissao_id)
  SELECT 5, id FROM permissoes WHERE modulo IN ('clientes','solicitacoes','parcelas','pagamentos') AND acao IN ('ver','criar','editar');
 INSERT IGNORE INTO perfil_permissao (perfil_id, permissao_id)
  SELECT 6, id FROM permissoes WHERE modulo IN ('clientes','cobrancas','parcelas') AND acao IN ('ver','criar','editar');
-INSERT IGNORE INTO perfil_permissao (perfil_id, permissao_id)
- SELECT 7, id FROM permissoes WHERE acao = 'ver';
+ INSERT IGNORE INTO perfil_permissao (perfil_id, permissao_id)
+  SELECT 7, id FROM permissoes WHERE acao = 'ver';
+ INSERT IGNORE INTO perfil_permissao (perfil_id, permissao_id)
+  SELECT 4, id FROM permissoes WHERE modulo = 'renegociacoes' AND acao IN ('ver','aprovar');
+ INSERT IGNORE INTO perfil_permissao (perfil_id, permissao_id)
+  SELECT 6, id FROM permissoes WHERE modulo = 'renegociacoes' AND acao IN ('ver','criar','editar');
 
 INSERT IGNORE INTO configuracoes (chave, valor, grupo, descricao) VALUES
  ('empresa_razao_social','Empresa Demonstração LTDA','empresa','Razão social'),
@@ -59,7 +64,9 @@ INSERT IGNORE INTO configuracoes (chave, valor, grupo, descricao) VALUES
  ('juros_mora_mensal','0','financeiro','Juros de mora padrão mensal (%)'),
  ('multa_percentual','0','financeiro','Multa padrão (%)'),
  ('teto_encargos_mensal_percentual','1','financeiro','Teto parametrizado de encargos mensais (%)'),
- ('proporcionalidade_diaria','1','financeiro','Encargos proporcionais ao dia'),
+  ('proporcionalidade_diaria','1','financeiro','Encargos proporcionais ao dia'),
+  ('limite_desconto_percentual','10','financeiro','Limite máximo de desconto por parcela (%)'),
+  ('teto_juros_contratados_mensal_percentual','0','financeiro','Teto parametrizado de juros contratuais; 0 = sem teto automático, exige enquadramento jurídico'),
  ('limite_comprometimento_renda','30','credito','Comprometimento máximo de renda (%)'),
  ('valor_maximo_sem_aprovacao','5000','credito','Valor máximo sem aprovação do gerente'),
  ('tentativas_login','5','seguranca','Tentativas antes do bloqueio'),

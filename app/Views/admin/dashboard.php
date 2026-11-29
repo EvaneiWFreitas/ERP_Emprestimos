@@ -1,6 +1,9 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div><h2 class="page-title">Dashboard financeiro</h2><div class="page-subtitle">Indicadores apurados diretamente das operações registradas.</div></div>
-    <span class="badge bg-light text-dark border">Licença: <?= e($licenca['status']) ?> · <?= (int) $licenca['dias_restantes'] ?> dias</span>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-dark border">Licença: <?= e($licenca['status']) ?> · <?= (int) $licenca['dias_restantes'] ?> dias</span>
+        <a href="<?= e(base_url('/site')) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i>Ver site público</a>
+    </div>
 </div>
 <?php
 $cards = [
@@ -65,11 +68,14 @@ $cards = [
 </div>
 
 <script>
-const series = <?= json_encode($series, JSON_UNESCAPED_UNICODE) ?>;
-const gridColor = 'rgba(120,130,150,.15)';
-const baseOptions = { responsive: true, plugins: { legend: { labels: { color: '#6c7685' } } }, scales: { x: { ticks: { color: '#6c7685' }, grid: { color: gridColor } }, y: { ticks: { color: '#6c7685' }, grid: { color: gridColor }, beginAtZero: true } } };
-new Chart(document.getElementById('chartEmprestimos'), { type: 'bar', data: { labels: series.labels, datasets: [ { label: 'Valor emprestado', data: series.emprestimos, backgroundColor: 'rgba(31,122,140,.65)' }, { label: 'Carteira acumulada', data: series.carteira, type: 'line', borderColor: '#e9b949', tension: .3 } ] }, options: baseOptions });
-new Chart(document.getElementById('chartFinanceiro'), { type: 'line', data: { labels: series.labels, datasets: [ { label: 'Receitas', data: series.receitas, borderColor: '#198754', tension: .3 }, { label: 'Despesas', data: series.despesas, borderColor: '#dc3545', tension: .3 } ] }, options: baseOptions });
-new Chart(document.getElementById('chartPagamentos'), { type: 'bar', data: { labels: series.labels, datasets: [ { label: 'Pagamentos', data: series.pagamentos, backgroundColor: 'rgba(13,59,102,.7)' } ] }, options: baseOptions });
-new Chart(document.getElementById('chartInadimplencia'), { type: 'line', data: { labels: series.labels, datasets: [ { label: 'Inadimplência %', data: series.inadimplencia, borderColor: '#fd7e14', tension: .3 } ] }, options: baseOptions });
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
+    const series = <?= json_encode($series, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?>;
+    const gridColor = 'rgba(120,130,150,.15)';
+    const baseOptions = { responsive: true, plugins: { legend: { labels: { color: '#6c7685' } } }, scales: { x: { ticks: { color: '#6c7685' }, grid: { color: gridColor } }, y: { ticks: { color: '#6c7685' }, grid: { color: gridColor }, beginAtZero: true } } };
+    new Chart(document.getElementById('chartEmprestimos'), { type: 'bar', data: { labels: series.labels, datasets: [ { label: 'Valor emprestado', data: series.emprestimos, backgroundColor: 'rgba(31,122,140,.65)' }, { label: 'Carteira acumulada', data: series.carteira, type: 'line', borderColor: '#e9b949', tension: .3 } ] }, options: baseOptions });
+    new Chart(document.getElementById('chartFinanceiro'), { type: 'line', data: { labels: series.labels, datasets: [ { label: 'Receitas', data: series.receitas, borderColor: '#198754', tension: .3 }, { label: 'Despesas', data: series.despesas, borderColor: '#dc3545', tension: .3 } ] }, options: baseOptions });
+    new Chart(document.getElementById('chartPagamentos'), { type: 'bar', data: { labels: series.labels, datasets: [ { label: 'Pagamentos', data: series.pagamentos, backgroundColor: 'rgba(13,59,102,.7)' } ] }, options: baseOptions });
+    new Chart(document.getElementById('chartInadimplencia'), { type: 'line', data: { labels: series.labels, datasets: [ { label: 'Inadimplência %', data: series.inadimplencia, borderColor: '#fd7e14', tension: .3 } ] }, options: baseOptions });
+});
 </script>

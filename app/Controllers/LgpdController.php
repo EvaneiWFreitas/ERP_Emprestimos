@@ -94,6 +94,9 @@ final class LgpdController extends Controller
             $this->redirect('/lgpd');
         }
         Database::transaction(function () use ($id, $cliente, $motivo, $request): void {
+            if (!$request instanceof Request) {
+                throw new \RuntimeException('Requisição inválida.');
+            }
             Database::query("UPDATE clientes SET consentimento_lgpd = 0, updated_at = NOW() WHERE id = ?", [$id]);
             Database::query('UPDATE consentimentos_lgpd SET revogado_em = NOW() WHERE cliente_id = ? AND revogado_em IS NULL', [$id]);
             Database::query(

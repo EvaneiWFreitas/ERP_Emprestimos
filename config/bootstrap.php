@@ -60,7 +60,9 @@ set_exception_handler(function (Throwable $e) use ($debug): void {
         . '<a href="' . htmlspecialchars(BASE_URL) . '">Voltar</a></body></html>';
 });
 
-$request = Request::capture();
-$router = new Router();
-require ROOT_PATH . 'routes/web.php';
-$router->dispatch($request);
+if (!defined('ERP_NO_DISPATCH') || ERP_NO_DISPATCH !== true) {
+    $request = Request::capture();
+    $router = new Router();
+    require ROOT_PATH . 'routes/web.php';
+    $router->dispatch($request);
+}

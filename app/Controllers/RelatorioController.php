@@ -54,10 +54,10 @@ final class RelatorioController extends Controller
             header('Content-Disposition: attachment; filename="' . $nome . '.csv"');
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_map([self::class, 'seguroCsv'], $resultado['colunas']), ';', '"', '"');
+            fputcsv($out, array_map([self::class, 'seguroCsv'], $resultado['colunas']), ';', '"', '\\');
             foreach ($resultado['linhas'] as $linha) {
                 $valores = array_map(static fn ($v) => is_float($v) ? number_format($v, 2, ',', '') : (string) $v, $linha);
-                fputcsv($out, array_map([self::class, 'seguroCsv'], $valores), ';', '"', '"');
+                fputcsv($out, array_map([self::class, 'seguroCsv'], $valores), ';', '"', '\\');
             }
             fclose($out);
             exit;

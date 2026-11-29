@@ -13,6 +13,16 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('sidebar')?.classList.toggle('open');
     });
 
+    document.querySelectorAll('.sidebar-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            document.getElementById('sidebar')?.classList.remove('open');
+        });
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') document.getElementById('sidebar')?.classList.remove('open');
+    });
+
     document.querySelectorAll('[data-confirm]').forEach(function (element) {
         element.addEventListener('click', function (event) {
             if (!window.confirm(element.dataset.confirm || 'Confirmar esta ação?')) event.preventDefault();
@@ -20,9 +30,20 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    document.addEventListener('ajaxSend', function (event, xhr) {
-        if (csrf) xhr.setRequestHeader('X-CSRF-Token', csrf);
-    });
+    if (csrf && window.jQuery) {
+        window.jQuery(document).ajaxSend(function (event, xhr) {
+            xhr.setRequestHeader('X-CSRF-Token', csrf);
+        });
+    }
+    if (csrf && window.fetch) {
+        const fetchNativo = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+            const opcoes = init || {};
+            const headers = new Headers(opcoes.headers || {});
+            if (!headers.has('X-CSRF-Token')) headers.set('X-CSRF-Token', csrf);
+            return fetchNativo(input, Object.assign({}, opcoes, { headers: headers }));
+        };
+    }
 
     document.querySelectorAll('table.datatable').forEach(function (table) {
         if (window.jQuery && window.jQuery.fn.DataTable) {

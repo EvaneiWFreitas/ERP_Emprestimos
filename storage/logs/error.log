@@ -67,3 +67,10 @@ Stack trace:
 [28-Nov-2026 13:25:05 America/Sao_Paulo] PHP Deprecated:  fputcsv(): the $escape parameter must be provided as its default value will change in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\RelatorioController.php on line 59
 [28-Nov-2026 21:57:01 America/Sao_Paulo] PHP Warning:  Undefined variable $request in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\LgpdController.php on line 101
 [28-Nov-2026 21:57:01 America/Sao_Paulo] Exceção não tratada: Call to a member function ip() on null em C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\LgpdController.php:101
+[29-Nov-2026 06:21:01 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:21:01 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:28:38 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:28:38 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:33:41 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:41:01 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:41:01 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.

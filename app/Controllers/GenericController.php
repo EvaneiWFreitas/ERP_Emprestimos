@@ -160,6 +160,9 @@ final class GenericController extends Controller
             } elseif ($type === 'datetime-local' && $raw !== '') {
                 $data[$field] = date('Y-m-d H:i:s', strtotime(str_replace('T', ' ', $raw)));
             } else {
+                if (in_array($field, ['conteudo', 'resposta', 'descricao_site', 'requisitos_site', 'observacoes_juridicas'], true)) {
+                    $raw = $this->htmlSeguro($raw);
+                }
                 $data[$field] = $raw;
             }
 
@@ -217,6 +220,15 @@ final class GenericController extends Controller
             $this->flash('Não foi possível excluir. Verifique vínculos com outros registros.', 'danger');
         }
         $this->redirect('/gerenciar/' . $recurso);
+    }
+
+    private function htmlSeguro(string $html): string
+    {
+        $permitidas = '<p><br><b><strong><i><em><u><ul><ol><li><a><h1><h2><h3><h4><h5><blockquote><table><thead><tbody><tr><th><td><hr><span>';
+        $html = strip_tags($html, $permitidas);
+        $html = preg_replace('/\son[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html) ?? '';
+        $html = preg_replace('/(javascript|data):/i', '', $html) ?? '';
+        return trim($html);
     }
 
     private function handleUpload(Request $request, string $field): ?string

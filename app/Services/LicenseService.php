@@ -15,7 +15,19 @@ final class LicenseService
     public static function privateKeyPath(): string
     {
         $configured = (string) Env::get('LICENSE_PRIVATE_KEY', '');
-        return $configured !== '' ? $configured : ROOT_PATH . 'storage/licensing/private.pem';
+        if ($configured !== '') {
+            return $configured;
+        }
+        if (!self::allowLocalSigning()) {
+            throw new \RuntimeException('Chave privada não configurada. A assinatura deve ser emitida pelo servidor central do proprietário.');
+        }
+
+        return ROOT_PATH . 'storage/licensing/private.pem';
+    }
+
+    private static function allowLocalSigning(): bool
+    {
+        return filter_var(Env::get('LICENSE_LOCAL_SIGNING', 'false'), FILTER_VALIDATE_BOOLEAN);
     }
 
     public static function publicKeyPath(): string
@@ -29,6 +41,9 @@ final class LicenseService
         $publicPath = self::publicKeyPath();
         if (is_file($privatePath) && is_file($publicPath)) {
             return;
+        }
+        if (!self::allowLocalSigning()) {
+            throw new \RuntimeException('Chave privada externa não encontrada. Este servidor não pode gerar chaves de licenciamento.');
         }
 
         $dir = dirname($privatePath);
@@ -62,7 +77,7 @@ final class LicenseService
         chmod($publicPath, 0644);
     }
 
-    public static function signPayload(array $payload): string
+    private static function signPayload(array $payload): string
     {
         self::ensureKeyPair();
         $private = openssl_pkey_get_private(file_get_contents(self::privateKeyPath()) ?: '');
@@ -102,8 +117,31 @@ final class LicenseService
             'data_ativacao' => $row['data_ativacao'],
             'data_vencimento' => $row['data_vencimento'],
             'dias_contratados' => (int) $row['dias_contratados'],
-            'status' => $row['status'],
         ];
+    }
+
+    private static function legacyPayloadFrom(array $row): array
+    {
+        $payload = self::payloadFrom($row);
+        $payload['status'] = (string) $row['status'];
+
+        return $payload;
+    }
+
+    private static function verifyCurrentOrLegacy(array $row): bool
+    {
+        $signature = (string) $row['assinatura'];
+        if (self::verifyPayload(self::payloadFrom($row), $signature)) {
+            return true;
+        }
+        if (!self::verifyPayload(self::legacyPayloadFrom($row), $signature)) {
+            return false;
+        }
+        if ($signature !== '' && isset($row['id'])) {
+            Database::query('UPDATE licencas SET assinatura = ? WHERE id = ?', [self::signPayload(self::payloadFrom($row)), $row['id']]);
+        }
+
+        return true;
     }
 
     public static function issue(array $data): array
@@ -158,8 +196,16 @@ final class LicenseService
             return $result;
         }
 
-        $payload = self::payloadFrom($row);
-        if (!self::verifyPayload($payload, (string) $row['assinatura'])) {
+        $result['linha'] = $row;
+        $result['dias_restantes'] = max(0, (int) floor(((strtotime((string) $row['data_vencimento']) ?: time()) - time()) / 86400));
+        if ((string) $row['assinatura'] === '') {
+            $result['status'] = 'PENDENTE';
+            $result['motivo'] = 'Licença aguardando ativação e assinatura pelo proprietário do software.';
+
+            return $result;
+        }
+
+        if (!self::verifyCurrentOrLegacy($row)) {
             $result['motivo'] = 'Assinatura digital da licença inválida.';
             $result['status'] = 'INVALIDA';
             $result['linha'] = $row;
@@ -204,9 +250,13 @@ final class LicenseService
         $now = time();
         $last = (int) config('licenca_ultimo_horario', '0');
         if ($last > 0 && $now < $last - self::KEY_TTL_TOLERANCE) {
+            error_log('Licença: relógio do servidor retrocedeu em relação à última referência.');
             return false;
         }
-        if (abs($now - $last) > self::KEY_TTL_TOLERANCE) {
+        if ($last > 0 && $now - $last > self::KEY_TTL_TOLERANCE) {
+            error_log('Licença: salto temporal para frente detectado; nova referência registrada.');
+        }
+        if ($last === 0 || abs($now - $last) > self::KEY_TTL_TOLERANCE) {
             config_set('licenca_ultimo_horario', (string) $now, 'licenciamento');
         }
         return true;

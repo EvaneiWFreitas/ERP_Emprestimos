@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AditivoController;
 use App\Controllers\AuditoriaController;
 use App\Controllers\AuthController;
 use App\Controllers\BackupController;
@@ -18,6 +19,7 @@ use App\Controllers\LgpdController;
 use App\Controllers\PagamentoController;
 use App\Controllers\ParcelaController;
 use App\Controllers\RelatorioController;
+use App\Controllers\RenegociacaoController;
 use App\Controllers\SiteAdminController;
 use App\Controllers\SiteController;
 use App\Controllers\UsuarioController;
@@ -82,6 +84,22 @@ $router->post('/cobrancas/{id}/concluir', [CobrancaController::class, 'concluir'
 
 $router->get('/financeiro', [FinanceiroController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->post('/financeiro/pagar', [FinanceiroController::class, 'pagarConta'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/financeiro/transferir', [FinanceiroController::class, 'transferir'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/financeiro/despesa', [FinanceiroController::class, 'criarDespesa'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/financeiro/movimentacao', [FinanceiroController::class, 'criarMovimentacao'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/financeiro/conta-pagar', [FinanceiroController::class, 'criarContaPagar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/financeiro/contas-pagar/{id}/cancelar', [FinanceiroController::class, 'cancelarContaPagar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+
+$router->get('/renegociacoes', [RenegociacaoController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/renegociacoes/novo', [RenegociacaoController::class, 'form'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/renegociacoes/salvar', [RenegociacaoController::class, 'salvar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->get('/renegociacoes/{id}', [RenegociacaoController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/renegociacoes/{id}/aprovar', [RenegociacaoController::class, 'aprovar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/renegociacoes/{id}/reprovar', [RenegociacaoController::class, 'reprovar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+
+$router->get('/aditivos', [AditivoController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/aditivos/novo', [AditivoController::class, 'form'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/aditivos/salvar', [AditivoController::class, 'salvar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 
 $router->get('/relatorios', [RelatorioController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->get('/relatorios/exportar', [RelatorioController::class, 'exportar'], [AuthMiddleware::class, LicenseMiddleware::class]);

@@ -80,7 +80,13 @@ final class PagamentoController extends Controller
             $this->flash('Data de pagamento inválida.', 'danger');
             $this->redirect('/pagamentos/novo?emprestimo_id=' . $emprestimoId);
         }
-        $valorInfo = $this->calcularValor($parcelaId, $dataPagamento, (float) $request->input('valor', 0), (float) $request->input('juros_mora', 0), (float) $request->input('multa', 0), (float) $request->input('desconto', 0));
+        $valorInfo = $this->calcularValor(
+            $parcelaId,
+            $dataPagamento,
+            (float) $request->input('valor', 0),
+            (float) $request->input('desconto', 0),
+            trim((string) $request->input('justificativa_desconto', ''))
+        );
         if (isset($valorInfo['erro'])) {
             $this->flash($valorInfo['erro'], 'danger');
             $this->redirect('/pagamentos/novo?emprestimo_id=' . $emprestimoId);
@@ -109,7 +115,8 @@ final class PagamentoController extends Controller
         $tipo = in_array((string) $request->input('tipo', 'PARCELA'), ['PARCELA', 'ANTECIPADO', 'QUITACAO'], true) ? (string) $request->input('tipo') : 'PARCELA';
         $numero = 'PG-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(4)));
 
-        $pagamentoId = Database::transaction(function () use ($emprestimo, $parcelaId, $valor, $valorInfo, $dataPagamento, $meio, $tipo, $numero, $contaId, $caixaId, $request): int {
+        $justificativaDesconto = trim((string) $request->input('justificativa_desconto', ''));
+        $pagamentoId = Database::transaction(function () use ($emprestimo, $parcelaId, $valor, $valorInfo, $dataPagamento, $meio, $tipo, $numero, $contaId, $caixaId, $request, $justificativaDesconto): int {
             Database::query(
                 'INSERT INTO pagamentos (numero, parcela_id, emprestimo_id, cliente_id, valor, juros_mora, multa, desconto, meio_pagamento, referencia, data_pagamento, tipo, caixa_id, usuario_id, observacoes, created_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
@@ -117,7 +124,8 @@ final class PagamentoController extends Controller
                     $numero, $parcelaId ?: null, $emprestimo['id'], $emprestimo['cliente_id'], $valor,
                     $valorInfo['juros'], $valorInfo['multa'], $valorInfo['desconto'], $meio,
                     trim((string) $request->input('referencia', '')), $dataPagamento, $tipo, $caixaId, Auth::id(),
-                    trim((string) $request->input('observacoes', '') . ' | ' . ($valorInfo['memoria'] ?? '')),
+                    trim((string) $request->input('observacoes', '') . ' | ' . ($valorInfo['memoria'] ?? '')
+                        . ($justificativaDesconto !== '' ? ' | Justificativa do desconto: ' . $justificativaDesconto : '')),
                 ]
             );
             $pagamentoId = (int) Database::pdo()->lastInsertId();
@@ -161,6 +169,12 @@ final class PagamentoController extends Controller
         });
 
         Audit::registrar('criar', 'pagamentos', 'pagamentos', $pagamentoId, ['numero' => $numero]);
+        if ($valorInfo['desconto'] > 0) {
+            Audit::registrar('desconto', 'pagamentos', 'pagamentos', $pagamentoId, [
+                'valor' => $valorInfo['desconto'],
+                'justificativa' => $justificativaDesconto,
+            ]);
+        }
         $this->flash('Pagamento ' . $numero . ' registrado e conciliado.');
         $this->redirect('/pagamentos/' . $pagamentoId);
     }
@@ -208,7 +222,20 @@ final class PagamentoController extends Controller
             if ($pagamento['parcela_id']) {
                 $parcela = Database::fetch('SELECT * FROM parcelas WHERE id = ?', [$pagamento['parcela_id']]);
                 $novoPago = MathService::roundMoney(max(0, (float) $parcela['valor_pago'] - $pagamento['valor'] + (float) $pagamento['juros_mora'] + (float) $pagamento['multa'] - (float) $pagamento['desconto']));
-                Database::query("UPDATE parcelas SET valor_pago = ?, situacao = ?, pago_em = NULL, updated_at = NOW() WHERE id = ?", [$novoPago, $novoPago > 0 ? 'PARCIAL' : 'A_VENCER', $pagamento['parcela_id']]);
+                $situacao = $novoPago <= 0
+                    ? ((string) $parcela['vencimento'] < date('Y-m-d') ? 'VENCIDA' : 'A_VENCER')
+                    : 'PARCIAL';
+                Database::query(
+                    'UPDATE parcelas SET valor_pago = ?, juros_mora = ?, multa = ?, situacao = ?, pago_em = NULL, updated_at = NOW() WHERE id = ?',
+                    [
+                        $novoPago,
+                        MathService::roundMoney(max(0, (float) $parcela['juros_mora'] - (float) $pagamento['juros_mora'])),
+                        MathService::roundMoney(max(0, (float) $parcela['multa'] - (float) $pagamento['multa'])),
+                        $situacao,
+                        $pagamento['parcela_id'],
+                    ]
+                );
+                Database::query('UPDATE encargos SET estornado = 1, memorando_calculo = CONCAT_WS(\' | \', COALESCE(memorando_calculo, \'\'), ?) WHERE pagamento_id = ?', ['Estornado pelo estorno do pagamento ' . $pagamento['numero'], $id]);
             }
             $mov = Database::fetch('SELECT * FROM movimentacoes_financeiras WHERE pagamento_id = ? ORDER BY id DESC LIMIT 1', [$id]);
             if ($mov) {
@@ -241,10 +268,13 @@ final class PagamentoController extends Controller
         ]);
     }
 
-    private function calcularValor(int $parcelaId, string $data, float $informado, float $jurosManual, float $multaManual, float $desconto): array
+    private function calcularValor(int $parcelaId, string $data, float $informado, float $desconto, string $justificativa): array
     {
         if ($parcelaId < 1) {
-            return ['valor' => $informado, 'juros' => 0.0, 'multa' => 0.0, 'desconto' => MathService::roundMoney(max(0, $desconto)), 'dias' => 0, 'memoria' => 'Pagamento sem parcela vinculada.'];
+            if ($desconto > 0) {
+                return ['erro' => 'Desconto exige uma parcela vinculada e justificativa.'];
+            }
+            return ['valor' => $informado, 'juros' => 0.0, 'multa' => 0.0, 'desconto' => 0.0, 'dias' => 0, 'memoria' => 'Pagamento sem parcela vinculada.'];
         }
         $parcela = Database::fetch(
             'SELECT pa.valor_parcela, pa.valor_pago, pa.vencimento,
@@ -264,9 +294,19 @@ final class PagamentoController extends Controller
             $data,
             $parcela
         );
-        $juros = MathService::roundMoney(max(0, $jurosManual > 0 ? $jurosManual : $encargos['juros']));
-        $multa = MathService::roundMoney(max(0, $multaManual > 0 ? $multaManual : $encargos['multa']));
+        $juros = MathService::roundMoney(max(0, (float) $encargos['juros']));
+        $multa = MathService::roundMoney(max(0, (float) $encargos['multa']));
         $desconto = MathService::roundMoney(max(0, $desconto));
+        if ($desconto > 0) {
+            if (mb_strlen($justificativa) < 5) {
+                return ['erro' => 'Informe a justificativa do desconto (mínimo 5 caracteres).'];
+            }
+            $limitePercentual = max(0.0, (float) config('limite_desconto_percentual', '10'));
+            $limite = MathService::roundMoney((float) $parcela['valor_parcela'] * $limitePercentual / 100);
+            if ($desconto > $limite) {
+                return ['erro' => 'Desconto acima do limite parametrizado de ' . number_format($limitePercentual, 2, ',', '.') . '% da parcela.'];
+            }
+        }
         $aberto = MathService::roundMoney((float) $parcela['valor_parcela'] + $juros + $multa - (float) $parcela['valor_pago'] - $desconto);
         if ($informado > $aberto + 0.01) {
             return ['erro' => 'Valor informado excede o saldo em aberto da parcela (' . money($aberto) . ').'];
@@ -289,7 +329,11 @@ final class PagamentoController extends Controller
         if ($total > 0 && $pagas === $total) {
             Database::query("UPDATE emprestimos SET status = 'QUITADO', updated_at = NOW() WHERE id = ?", [$emprestimoId]);
         } elseif ($total > 0) {
-            Database::query("UPDATE emprestimos SET status = 'LIBERADO', updated_at = NOW() WHERE id = ? AND status <> 'CANCELADO'", [$emprestimoId]);
+            Database::query(
+                "UPDATE emprestimos SET status = CASE WHEN status = 'APROVADO' THEN 'LIBERADO' ELSE status END,
+                 updated_at = NOW() WHERE id = ? AND status NOT IN ('CANCELADO', 'QUITADO')",
+                [$emprestimoId]
+            );
         }
     }
 }

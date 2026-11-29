@@ -1,0 +1,11 @@
+/.env
+/storage/installed.lock
+/storage/licensing/private.pem
+/storage/licensing/*.key
+/storage/logs/*
+/storage/backups/*
+/public/assets/uploads/*
+/vendor/
+/.phpunit.cache/
+.phpunit.result.cache
+*.log

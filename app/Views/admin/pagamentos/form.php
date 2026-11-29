@@ -7,9 +7,10 @@
 <div class="col-md-2"><label class="form-label">Tipo</label><select name="tipo" class="form-select"><option value="PARCELA">Parcela</option><option value="ANTECIPADO">Antecipado</option><option value="QUITACAO">Quitação</option></select></div>
 <div class="col-md-2"><label class="form-label">Data *</label><input type="date" name="data_pagamento" class="form-control" value="<?= e(date('Y-m-d')) ?>" required></div>
 <div class="col-md-3"><label class="form-label">Valor</label><input type="number" step="0.01" name="valor" class="form-control" value="<?= e($previa['total'] ?? '') ?>"></div>
-<div class="col-md-3"><label class="form-label">Juros de mora</label><input type="number" step="0.01" name="juros_mora" class="form-control" value="<?= e($previa['encargos']['juros'] ?? '') ?>"></div>
-<div class="col-md-3"><label class="form-label">Multa</label><input type="number" step="0.01" name="multa" class="form-control" value="<?= e($previa['encargos']['multa'] ?? '') ?>"></div>
-<div class="col-md-3"><label class="form-label">Desconto</label><input type="number" step="0.01" name="desconto" class="form-control" value="0"></div>
+<div class="col-md-3"><label class="form-label">Juros de mora (calculado)</label><input class="form-control" value="<?= e(money($previa['encargos']['juros'] ?? 0)) ?>" disabled></div>
+<div class="col-md-3"><label class="form-label">Multa (calculada)</label><input class="form-control" value="<?= e(money($previa['encargos']['multa'] ?? 0)) ?>" disabled></div>
+<div class="col-md-3"><label class="form-label">Desconto</label><input type="number" step="0.01" min="0" name="desconto" class="form-control" value="0"></div>
+<div class="col-12"><label class="form-label">Justificativa do desconto (obrigatória se houver desconto)</label><input name="justificativa_desconto" class="form-control" maxlength="255"></div>
 <div class="col-md-3"><label class="form-label">Meio</label><select name="meio_pagamento" class="form-select"><?php foreach (['PIX', 'TED', 'TRANSFERENCIA', 'DINHEIRO', 'CARTAO', 'BOLETO'] as $m): ?><option value="<?= $m ?>"><?= e($m) ?></option><?php endforeach; ?></select></div>
 <div class="col-md-3"><label class="form-label">Referência</label><input name="referencia" class="form-control" maxlength="120"></div>
 <div class="col-md-3"><label class="form-label">Conta bancária</label><select name="conta_bancaria_id" class="form-select"><option value="">Nenhuma</option><?php foreach ($contas as $c): ?><option value="<?= $c['id'] ?>"><?= e($c['banco']) ?> / <?= e($c['agencia']) ?> / <?= e($c['conta']) ?></option><?php endforeach; ?></select></div>
@@ -22,6 +23,6 @@
 </div></div>
 <script>
 document.getElementById('emprestimo').addEventListener('change', function () {
-    if (this.value) window.location.href = '<?= e(base_url('/pagamentos/novo')) ?>?emprestimo_id=' + this.value;
+    if (this.value) window.location.href = <?= json_encode(base_url('/pagamentos/novo'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + '?emprestimo_id=' + encodeURIComponent(this.value);
 });
 </script>

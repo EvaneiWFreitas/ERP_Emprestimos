@@ -112,14 +112,15 @@ final class FinanceiroController extends Controller
             $this->flash('Token inválido.', 'danger');
             $this->redirect('/financeiro');
         }
+        $origem = $this->origem($request);
         $dados = [
             'tipo' => (string) $request->input('tipo', 'ENTRADA'),
             'valor' => $request->input('valor', 0),
             'data' => (string) $request->input('data', date('Y-m-d')),
             'descricao' => (string) $request->input('descricao', ''),
             'categoria' => (string) $request->input('categoria', ''),
-            'conta_bancaria_id' => (int) $request->input('conta_bancaria_id', 0) ?: null,
-            'caixa_id' => (int) $request->input('caixa_id', 0) ?: null,
+            'conta_bancaria_id' => $origem['conta_bancaria_id'],
+            'caixa_id' => $origem['caixa_id'],
             'conta_destino_id' => (int) $request->input('conta_destino_id', 0) ?: null,
         ];
         if ($dados['tipo'] === 'TRANSFERENCIA') {
@@ -135,13 +136,14 @@ final class FinanceiroController extends Controller
             $this->flash('Token inválido.', 'danger');
             $this->redirect('/financeiro');
         }
+        $origem = $this->origem($request);
         $dados = [
             'descricao' => (string) $request->input('descricao', ''),
             'valor' => $request->input('valor', 0),
             'data' => (string) $request->input('data', date('Y-m-d')),
             'categoria' => (string) $request->input('categoria', ''),
-            'conta_bancaria_id' => (int) $request->input('conta_bancaria_id', 0) ?: null,
-            'caixa_id' => (int) $request->input('caixa_id', 0) ?: null,
+            'conta_bancaria_id' => $origem['conta_bancaria_id'],
+            'caixa_id' => $origem['caixa_id'],
         ];
         $this->executar('/financeiro', static fn() => FinanceiroService::registrarDespesa($dados), 'Despesa registrada e saldo debitado.');
     }

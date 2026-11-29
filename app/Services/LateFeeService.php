@@ -91,7 +91,7 @@ final class LateFeeService
 
         $pagamentoId = (int) ($contexto['pagamento_id'] ?? 0);
         $cobrancaId = (int) ($contexto['cobranca_id'] ?? 0);
-        if ($pagamentoId > 0 && $cobrancaId > 0) {
+        if (($pagamentoId > 0) === ($cobrancaId > 0)) {
             return;
         }
         if ($pagamentoId > 0) {
@@ -138,45 +138,62 @@ final class LateFeeService
         ): void {
             $colunas = self::colunasEncargos();
             $usaColunaOrigem = in_array($chave, $colunas, true);
-            if ($usaColunaOrigem) {
-                $existe = (int) Database::scalar("SELECT COUNT(*) FROM encargos WHERE {$chave} = ?", [$origemId]);
-            } else {
-                $existe = (int) Database::scalar('SELECT COUNT(*) FROM encargos WHERE memorando_calculo LIKE ?', ['%' . $token . '%']);
-            }
-            if ($existe > 0) {
-                return;
-            }
-
-            $campos = ['parcela_id', 'tipo', 'base_calculo', 'taxa', 'dias_atraso', 'valor', 'memorando_calculo', 'competencia', 'usuario_id'];
-            $valores = [
-                $parcelaId,
-                'OUTRO',
-                $base,
-                $taxa,
-                max(0, (int) ($contexto['dias_atraso'] ?? $calculo['dias'] ?? 0)),
-                $total,
-                $usaColunaOrigem ? $memorando : $memorando . ' ' . $token,
-                $competencia,
-                Auth::id(),
+            $usaEstorno = in_array('estornado', $colunas, true);
+            $itens = [
+                ['tipo' => 'JUROS_MORA', 'valor' => $juros],
+                ['tipo' => 'MULTA', 'valor' => $multa],
             ];
-            if ($usaColunaOrigem) {
-                $campos[] = $chave;
-                $valores[] = $origemId;
+
+            foreach ($itens as $item) {
+                if ($item['valor'] <= 0) {
+                    continue;
+                }
+                $itemToken = $token . ':' . $item['tipo'];
+                if ($usaColunaOrigem) {
+                    $sql = "SELECT COUNT(*) FROM encargos WHERE {$chave} = ? AND tipo = ?";
+                    $params = [$origemId, $item['tipo']];
+                    if ($usaEstorno) {
+                        $sql .= ' AND estornado = 0';
+                    }
+                    $existe = (int) Database::scalar($sql, $params);
+                } else {
+                    $existe = (int) Database::scalar('SELECT COUNT(*) FROM encargos WHERE memorando_calculo LIKE ?', ['%' . $itemToken . '%']);
+                }
+                if ($existe > 0) {
+                    continue;
+                }
+
+                $campos = ['parcela_id', 'tipo', 'base_calculo', 'taxa', 'dias_atraso', 'valor', 'memorando_calculo', 'competencia', 'usuario_id'];
+                $valores = [
+                    $parcelaId,
+                    $item['tipo'],
+                    $base,
+                    MathService::roundMoney($base > 0 ? $item['valor'] / $base * 100 : 0),
+                    max(0, (int) ($contexto['dias_atraso'] ?? $calculo['dias'] ?? 0)),
+                    $item['valor'],
+                    $usaColunaOrigem ? $memorando : $memorando . ' ' . $itemToken,
+                    $competencia,
+                    Auth::id(),
+                ];
+                if ($usaColunaOrigem) {
+                    $campos[] = $chave;
+                    $valores[] = $origemId;
+                }
+
+                Database::query(
+                    'INSERT INTO encargos (' . implode(', ', $campos) . ', created_at) VALUES ('
+                    . implode(', ', array_fill(0, count($valores), '?')) . ', NOW())',
+                    $valores
+                );
+                $encargoId = (int) Database::pdo()->lastInsertId();
+                Audit::registrar('criar', $modulo, 'encargos', $encargoId, [
+                    'origem' => $chave,
+                    'origem_id' => $origemId,
+                    'parcela_id' => $parcelaId,
+                    'tipo' => $item['tipo'],
+                    'valor' => $item['valor'],
+                ]);
             }
-
-            Database::query(
-                'INSERT INTO encargos (' . implode(', ', $campos) . ', created_at) VALUES ('
-                . implode(', ', array_fill(0, count($valores), '?')) . ', NOW())',
-                $valores
-            );
-            $encargoId = (int) Database::pdo()->lastInsertId();
-
-            Audit::registrar('criar', $modulo, 'encargos', $encargoId, [
-                'origem' => $chave,
-                'origem_id' => $origemId,
-                'parcela_id' => $parcelaId,
-                'valor' => $total,
-            ]);
         });
     }
 

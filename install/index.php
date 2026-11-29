@@ -64,6 +64,7 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST' && $step === 2) {
         $adminEmail = trim((string) ($_POST['admin_email'] ?? ''));
         $adminSenha = (string) ($_POST['admin_senha'] ?? '');
         $empresa = trim((string) ($_POST['empresa'] ?? ''));
+        $licencaLocal = filter_var($_POST['licenca_local'] ?? '0', FILTER_VALIDATE_BOOLEAN);
 
         if (!preg_match('/^[a-zA-Z0-9_]+$/', $dbName)) {
             $error = 'Nome do banco inválido (use letras, números e sublinhado).';
@@ -99,7 +100,8 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST' && $step === 2) {
                 $env = "# Gerado pelo instalador em " . date('c') . "\n"
                     . "APP_ENV=production\nAPP_DEBUG=false\nAPP_KEY={$appKey}\n"
                     . "DB_HOST={$dbHost}\nDB_PORT={$dbPort}\nDB_NAME={$dbName}\nDB_USER={$dbUser}\nDB_PASS={$dbPass}\n"
-                    . "LICENSE_PRIVATE_KEY=\n";
+                    . "LICENSE_PRIVATE_KEY=\n"
+                    . 'LICENSE_LOCAL_SIGNING=' . ($licencaLocal ? 'true' : 'false') . "\n";
                 file_put_contents($root . '/.env', $env, LOCK_EX);
                 chmod($root . '/.env', 0600);
 
@@ -112,12 +114,31 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST' && $step === 2) {
                 require_once $root . '/app/Services/LicenseService.php';
                 require_once $root . '/app/Services/LegalComplianceService.php';
                 require_once $root . '/app/Services/MathService.php';
-                \App\Services\LicenseService::issue([
+                $dadosLicenca = [
                     'proprietario' => $adminNome,
                     'empresa_licenciada' => $empresa !== '' ? $empresa : 'Empresa Demonstração LTDA',
                     'cnpj' => '00.000.000/0001-00',
                     'dias' => 30,
-                ]);
+                ];
+                if ($licencaLocal) {
+                    \App\Services\LicenseService::issue($dadosLicenca);
+                } else {
+                    $chaveLicenca = 'ERP-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)))
+                        . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
+                    $pdo->prepare(
+                        'INSERT INTO licencas (proprietario, empresa_licenciada, cnpj, chave, installation_id,
+                         data_ativacao, data_vencimento, dias_contratados, status, assinatura, email_suporte, created_at)
+                         VALUES (?, ?, ?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 30 DAY), 30,
+                                 \'PENDENTE\', \'\', ?, NOW())'
+                    )->execute([
+                        $dadosLicenca['proprietario'],
+                        $dadosLicenca['empresa_licenciada'],
+                        $dadosLicenca['cnpj'],
+                        $chaveLicenca,
+                        bin2hex(random_bytes(10)),
+                        'suporte@exemplo.local',
+                    ]);
+                }
 
                 file_put_contents($root . '/storage/installed.lock', "Instalado em " . date('c') . "\nChave: " . hash('sha256', $appKey) . "\n", LOCK_EX);
                 $step = 3;
@@ -203,7 +224,11 @@ if ($step === 1) {
                 <div class="col-md-6"><label class="form-label">Senha (mín. 8 caracteres)</label><input class="form-control" type="password" name="admin_senha" required minlength="8"></div>
                 <div class="col-md-6"><label class="form-label">Nome da empresa</label><input class="form-control" name="empresa" required></div>
             </div>
-            <div class="form-text mt-2">A licença inicial de 30 dias será assinada digitalmente. Nenhum dado financeiro fictício será criado.</div>
+            <div class="form-text mt-2">Por padrão, a licença fica pendente até ser assinada pelo servidor central do proprietário. Nenhum dado financeiro fictício será criado.</div>
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="licenca_local" id="licenca_local" value="1">
+                <label class="form-check-label" for="licenca_local">Emitir licença local de demonstração (gera chave privada apenas neste servidor)</label>
+            </div>
             <div class="mt-4 d-flex gap-2">
                 <button class="btn btn-primary" type="submit">Instalar sistema</button>
                 <a class="btn btn-outline-secondary" href="<?= h($baseUrl) ?>/install/?step=1">Voltar</a>

@@ -31,7 +31,7 @@ final class AmortizationService
         }
 
         $metodo = strtoupper($metodo);
-        $taxa = bcdiv((string) $taxaMensalPercentual, '100', 12);
+        $taxa = self::taxaPorPeriodo($taxaMensalPercentual, $frequencia);
         $base = $principal;
 
         if ($carenciaDias > 0 && bccomp($taxa, '0', 12) > 0) {
@@ -56,8 +56,9 @@ final class AmortizationService
                 $amortizacao = $base / $parcelas;
                 $prestacao = $amortizacao + $juros;
             } elseif ($metodo === 'SIMPLES') {
-                $juros = (float) bcmul((string) $principal, $taxa, 10);
-                $prestacao = ($principal * (1 + (float) $taxa * $parcelas)) / $parcelas;
+                $jurosPeriodo = (float) bcmul((string) $principal, $taxa, 10);
+                $juros = $jurosPeriodo;
+                $prestacao = ($principal + $jurosPeriodo * $parcelas) / $parcelas;
                 $amortizacao = $prestacao - $juros;
             } else {
                 if (bccomp($taxa, '0', 12) === 0) {
@@ -112,7 +113,29 @@ final class AmortizationService
         return match (strtoupper($frequencia)) {
             'SEMANAL' => $first->modify('+' . ($offset * 7) . ' days'),
             'QUINZENAL' => $first->modify('+' . ($offset * 15) . ' days'),
+            'BIMENSAL' => $first->modify('+' . ($offset * 2) . ' months'),
+            'TRIMESTRAL' => $first->modify('+' . ($offset * 3) . ' months'),
+            'SEMESTRAL' => $first->modify('+' . ($offset * 6) . ' months'),
+            'ANUAL' => $first->modify('+' . $offset . ' years'),
             default => $first->modify('+' . $offset . ' months'),
         };
+    }
+
+    private static function taxaPorPeriodo(float $taxaMensalPercentual, string $frequencia): string
+    {
+        $periodosPorAno = match (strtoupper($frequencia)) {
+            'SEMANAL' => 52,
+            'QUINZENAL' => 24,
+            'BIMENSAL' => 6,
+            'TRIMESTRAL' => 4,
+            'SEMESTRAL' => 2,
+            'ANUAL' => 1,
+            default => 12,
+        };
+        if ($periodosPorAno === 12 || $taxaMensalPercentual === 0.0) {
+            return bcdiv((string) $taxaMensalPercentual, '100', 12);
+        }
+        $equivalente = pow(1 + $taxaMensalPercentual / 100, 12 / $periodosPorAno) - 1;
+        return bcadd(number_format($equivalente, 12, '.', ''), '0', 12);
     }
 }

@@ -178,6 +178,12 @@ final class SiteController extends Controller
 
     private function produtos(): array
     {
-        return Database::fetchAll('SELECT * FROM produtos_emprestimo WHERE ativo = 1 AND site_ativo = 1 AND limite_legal_validado = 1 ORDER BY ordem_site, id');
+        $produtos = Database::fetchAll('SELECT * FROM produtos_emprestimo WHERE ativo = 1 AND site_ativo = 1 ORDER BY ordem_site, id');
+        foreach ($produtos as &$produto) {
+            $produto['_simulavel'] = LegalComplianceService::canOperate($produto);
+        }
+        unset($produto);
+
+        return $produtos;
     }
 }

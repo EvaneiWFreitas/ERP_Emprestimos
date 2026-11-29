@@ -353,6 +353,8 @@ CREATE TABLE IF NOT EXISTS estornos (
 CREATE TABLE IF NOT EXISTS encargos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     parcela_id INT NOT NULL,
+    pagamento_id INT NULL,
+    cobranca_id INT NULL,
     tipo ENUM('JUROS_MORA','MULTA','OUTRO') NOT NULL,
     base_calculo DECIMAL(15,2) NOT NULL,
     taxa DECIMAL(10,5) NOT NULL DEFAULT 0,
@@ -361,8 +363,12 @@ CREATE TABLE IF NOT EXISTS encargos (
     memorando_calculo TEXT NULL,
     competencia DATE NOT NULL,
     usuario_id INT NULL,
+    estornado TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_encargo_parcela FOREIGN KEY (parcela_id) REFERENCES parcelas(id) ON DELETE CASCADE,
+    CONSTRAINT fk_encargo_pagamento FOREIGN KEY (pagamento_id) REFERENCES pagamentos(id) ON DELETE SET NULL,
+    UNIQUE KEY uq_encargo_pagamento_tipo (pagamento_id, tipo),
+    UNIQUE KEY uq_encargo_cobranca_tipo (cobranca_id, tipo),
     KEY idx_encargo_parcela (parcela_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -570,7 +576,7 @@ CREATE TABLE IF NOT EXISTS licencas (
     data_ativacao DATETIME NOT NULL,
     data_vencimento DATETIME NOT NULL,
     dias_contratados INT NOT NULL,
-    status ENUM('ATIVA','SUSPENSA','EXPIRADA') NOT NULL DEFAULT 'ATIVA',
+    status ENUM('PENDENTE','ATIVA','SUSPENSA','EXPIRADA') NOT NULL DEFAULT 'PENDENTE',
     assinatura VARCHAR(512) NOT NULL,
     email_suporte VARCHAR(150) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -635,5 +641,8 @@ CREATE TABLE IF NOT EXISTS backups (
     usuario_id INT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE encargos
+    ADD CONSTRAINT fk_encargo_cobranca FOREIGN KEY (cobranca_id) REFERENCES cobrancas(id) ON DELETE SET NULL;
 
 SET FOREIGN_KEY_CHECKS = 1;

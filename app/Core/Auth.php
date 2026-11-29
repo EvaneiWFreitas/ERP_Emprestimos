@@ -41,7 +41,7 @@ final class Auth
                 $block = date('Y-m-d H:i:s', time() + 60 * max(1, (int) config('bloqueio_minutos', '15')));
                 $attempts = 0;
             }
-            Database::query('UPDATE usuarios SET tentativas_falha = 0, bloqueado_ate = ? WHERE id = ?', [$block, $user['id']]);
+            Database::query('UPDATE usuarios SET tentativas_falha = ?, bloqueado_ate = ? WHERE id = ?', [$attempts, $block, $user['id']]);
             Audit::registrar('login_falha', 'seguranca', 'usuarios', (int) $user['id'], ['email' => $email]);
             throw new \RuntimeException('Usuário ou senha inválidos.');
         }
@@ -81,8 +81,8 @@ final class Auth
         }
 
         if (!isset($_SESSION['_permissoes'])) {
-            $profile = Database::fetch('SELECT nome FROM perfis WHERE id = ?', [$user['perfil_id']]);
-            $_SESSION['_admin'] = ($profile['nome'] ?? '') === 'Administrador geral';
+            $profile = Database::fetch('SELECT nivel FROM perfis WHERE id = ?', [$user['perfil_id']]);
+            $_SESSION['_admin'] = (int) ($profile['nivel'] ?? 0) >= 100;
             $perms = Database::fetchAll(
                 'SELECT DISTINCT p.modulo, p.acao FROM permissoes p
                  INNER JOIN perfil_permissao pp ON pp.permissao_id = p.id AND pp.perfil_id = ?

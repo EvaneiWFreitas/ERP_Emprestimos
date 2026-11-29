@@ -263,23 +263,4 @@ return [
             'conta_destino_id' => ['label' => 'Conta de destino', 'tipo' => 'select', 'opcoes' => 'sql:SELECT id, banco FROM contas_bancarias WHERE ativo = 1 ORDER BY banco'],
         ],
     ],
-    'renegociacoes' => [
-        'titulo' => 'Renegociações',
-        'singular' => 'Renegociação',
-        'tabela' => 'renegociacoes',
-        'modulo' => 'cobrancas',
-        'ordem' => 'id DESC',
-        'colunas' => ['numero', 'cliente_id', 'valor_original', 'valor_novo', 'status'],
-        'campos' => [
-            'cliente_id' => ['label' => 'Cliente', 'tipo' => 'select', 'opcoes' => 'sql:SELECT id, nome FROM clientes ORDER BY nome', 'required' => true],
-            'emprestimo_id' => ['label' => 'Empréstimo', 'tipo' => 'select', 'opcoes' => 'sql:SELECT id, numero FROM emprestimos ORDER BY id DESC', 'required' => true],
-            'valor_original' => ['label' => 'Valor original', 'tipo' => 'decimal', 'required' => true],
-            'valor_novo' => ['label' => 'Valor renegociado', 'tipo' => 'decimal', 'required' => true],
-            'parcelas' => ['label' => 'Quantidade de parcelas', 'tipo' => 'number'],
-            'taxa' => ['label' => 'Taxa mensal (%)', 'tipo' => 'decimal'],
-            'novo_vencimento' => ['label' => 'Primeiro vencimento', 'tipo' => 'date'],
-            'acordo' => ['label' => 'Acordo', 'tipo' => 'textarea'],
-            'status' => ['label' => 'Status', 'tipo' => 'select', 'opcoes' => ['PENDENTE' => 'Pendente', 'APROVADA' => 'Aprovada', 'CANCELADA' => 'Cancelada', 'QUITADA' => 'Quitada']],
-        ],
-    ],
 ];

@@ -9,6 +9,7 @@ final class View
     public static function render(string $template, array $data = [], string $layout = 'admin'): void
     {
         $data['titulo'] ??= 'ERP Empréstimos';
+        $data['flash'] = self::flash();
         $content = self::renderTemplate($template, $data);
 
         if ($layout === 'none') {
@@ -28,7 +29,7 @@ final class View
         }
 
         $data = array_merge([
-            'flash' => self::flash(),
+            'flash' => [],
             'usuario' => Auth::user(),
             'baseUrl' => base_url(),
         ], $data);
