@@ -48,6 +48,7 @@ try {
                 ['/clientes', 'bi-people', 'Clientes', can('clientes', 'ver')],
                 ['/lgpd', 'bi-shield-lock', 'LGPD', can('lgpd', 'ver')],
                 ['/solicitacoes', 'bi-inbox', 'Solicitações', can('solicitacoes', 'ver')],
+                ['/contratacoes-online', 'bi-chat-square-text', 'Contratações online', can('solicitacoes', 'ver')],
                 ['/analises', 'bi-clipboard-data', 'Análise de crédito', can('analise', 'ver')],
                 ['/emprestimos', 'bi-cash-stack', 'Empréstimos', can('emprestimos', 'ver')],
                 ['/parcelas', 'bi-calendar-check', 'Parcelas', can('parcelas', 'ver')],

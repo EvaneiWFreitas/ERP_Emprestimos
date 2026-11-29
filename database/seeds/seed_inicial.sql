@@ -23,7 +23,7 @@ INSERT IGNORE INTO permissoes (modulo, acao, descricao) VALUES
  ('usuarios','ver','Visualizar usuários'),('usuarios','criar','Criar usuários'),('usuarios','editar','Editar usuários'),('usuarios','excluir','Excluir usuários'),
  ('configuracoes','ver','Visualizar configurações'),('configuracoes','editar','Editar configurações'),
  ('site','ver','Visualizar site'),('site','criar','Criar conteúdo do site'),('site','editar','Editar conteúdo do site'),('site','excluir','Excluir conteúdo do site'),
- ('licenciamento','ver','Visualizar licenciamento'),('licenciamento','editar','Administrar licenças'),
+  ('licenciamento','ver','Visualizar licenciamento'),('licenciamento','criar','Emitir licenças'),('licenciamento','editar','Administrar licenças'),('licenciamento','excluir','Excluir licenças'),
   ('auditoria','ver','Visualizar auditoria'),('backup','criar','Criar backup'),('backup','exportar','Baixar backup'),
   ('lgpd','ver','Visualizar consentimentos LGPD'),('lgpd','exportar','Exportar dados do titular'),('lgpd','revogar','Revogar consentimento');
 
@@ -83,8 +83,9 @@ INSERT IGNORE INTO configuracoes (chave, valor, grupo, descricao) VALUES
  ('site_secao_banner','1','site','Exibir banner'),
  ('site_secao_sobre','1','site','Exibir sobre'),
  ('site_secao_produtos','1','site','Exibir produtos'),
- ('site_secao_simulador','1','site','Exibir simulador'),
- ('site_secao_vantagens','1','site','Exibir vantagens'),
+  ('site_secao_simulador','1','site','Exibir simulador'),
+  ('site_secao_contratacao','1','site','Exibir contratação online'),
+  ('site_secao_vantagens','1','site','Exibir vantagens'),
  ('site_secao_como_funciona','1','site','Exibir como funciona'),
  ('site_secao_faq','1','site','Exibir FAQ'),
  ('site_secao_depoimentos','1','site','Exibir depoimentos'),
@@ -110,7 +111,9 @@ INSERT IGNORE INTO paginas_site (slug, titulo, conteudo, ativo, no_menu, ordem, 
  ('termos','Termos de uso','<p>Termos de uso configuráveis pelo administrador.</p>',1,0,91,'Termos de uso','Termos de uso');
 
 INSERT IGNORE INTO banners (titulo, subtitulo, imagem, link, ativo, ordem) VALUES
- ('Crédito com transparência','Simule, analise e contrate com segurança.', '', '#simulador', 1, 1);
+ ('Crédito com transparência','Simule, analise e contrate com segurança.', '', '#simulador', 1, 1),
+ ('Simulação sem compromisso','Descubra o valor da parcela antes de decidir.', '', '#simulador', 1, 2),
+ ('Atendimento que acompanha você','Dúvidas? Nossa equipe está pronta para ajudar.', '', '#contato', 1, 3);
 
 INSERT IGNORE INTO menu_site (rotulo, link, ativo, ordem) VALUES
  ('Início','#home',1,1),('Serviços','#servicos',1,2),('Simulador','#simulador',1,3),('Vantagens','#vantagens',1,4),('Como funciona','#como-funciona',1,5),('Notícias','#noticias',1,6),('Contato','#contato',1,7);

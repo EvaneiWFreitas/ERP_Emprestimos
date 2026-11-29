@@ -297,6 +297,23 @@ final class ClienteController extends Controller
         $this->redirect('/clientes/' . (int) ($doc['cliente_id'] ?? 0));
     }
 
+    public function confirmarExclusao(Request $request): void
+    {
+        $id = (int) $request->param('id', 0);
+        $this->denyIfMissing('clientes', 'excluir');
+        $cliente = Database::fetch('SELECT * FROM clientes WHERE id = ?', [$id]);
+        if (!$cliente) {
+            $this->flash('Cliente não encontrado.', 'danger');
+            $this->redirect('/clientes');
+        }
+
+        $this->view('admin/clientes/confirmar_exclusao', [
+            'titulo' => 'Excluir cliente ' . $cliente['nome'],
+            'cliente' => $cliente,
+            'vinculos' => $this->vinculos($id),
+        ]);
+    }
+
     public function excluir(Request $request): void
     {
         $id = (int) $request->param('id', 0);
@@ -305,19 +322,122 @@ final class ClienteController extends Controller
             $this->flash('Token inválido.', 'danger');
             $this->redirect('/clientes');
         }
-        if ((int) Database::scalar('SELECT COUNT(*) FROM emprestimos WHERE cliente_id = ?', [$id]) > 0) {
-            Database::query("UPDATE clientes SET status = 'inativo' WHERE id = ?", [$id]);
-            $this->flash('Cliente possui operações vinculadas e foi inativado (exclusão bloqueada).', 'warning');
-            $this->redirect('/clientes/' . $id);
+        $cliente = Database::fetch('SELECT id, nome FROM clientes WHERE id = ?', [$id]);
+        if (!$cliente) {
+            $this->flash('Cliente não encontrado.', 'danger');
+            $this->redirect('/clientes');
         }
+
+        $vinculos = $this->vinculos($id);
+        $arquivos = array_column(
+            Database::fetchAll('SELECT caminho FROM documentos_clientes WHERE cliente_id = ?', [$id]),
+            'caminho'
+        );
+
         try {
-            Database::query('DELETE FROM clientes WHERE id = ?', [$id]);
-            Audit::registrar('excluir', 'clientes', 'clientes', $id);
-            $this->flash('Cliente excluído.');
+            Database::transaction(function () use ($id): void {
+                Database::query(
+                    'DELETE FROM estornos WHERE pagamento_id IN (SELECT id FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM aditivos WHERE contrato_id IN (SELECT id FROM contratos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM encargos
+                     WHERE parcela_id IN (SELECT id FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))
+                        OR pagamento_id IN (SELECT id FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))
+                        OR cobranca_id IN (SELECT id FROM cobrancas WHERE cliente_id = ?)',
+                    [$id, $id, $id, $id]
+                );
+                Database::query(
+                    'UPDATE movimentacoes_financeiras SET pagamento_id = NULL WHERE pagamento_id IN (SELECT id FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM cobrancas WHERE cliente_id = ? OR parcela_id IN (SELECT id FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM renegociacoes WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM contratos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)',
+                    [$id, $id]
+                );
+                Database::query(
+                    'DELETE FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)',
+                    [$id]
+                );
+                Database::query('DELETE FROM emprestimos WHERE cliente_id = ?', [$id]);
+                Database::query(
+                    'DELETE FROM analises_credito WHERE solicitacao_id IN (SELECT id FROM solicitacoes WHERE cliente_id = ?)',
+                    [$id]
+                );
+                Database::query('DELETE FROM solicitacoes WHERE cliente_id = ?', [$id]);
+                Database::query('DELETE FROM consentimentos_lgpd WHERE cliente_id = ?', [$id]);
+                Database::query('DELETE FROM documentos_clientes WHERE cliente_id = ?', [$id]);
+                Database::query('DELETE FROM clientes_pf WHERE cliente_id = ?', [$id]);
+                Database::query('DELETE FROM clientes_pj WHERE cliente_id = ?', [$id]);
+                Database::query('DELETE FROM clientes WHERE id = ?', [$id]);
+            });
+
+            foreach ($arquivos as $caminho) {
+                $arquivo = ROOT_PATH . 'storage/documents/' . basename((string) $caminho);
+                if (is_file($arquivo)) {
+                    unlink($arquivo);
+                }
+            }
+
+            Audit::registrar('excluir', 'clientes', 'clientes', $id, ['nome' => $cliente['nome'], 'vinculos' => $vinculos]);
+            $this->flash('Cliente ' . $cliente['nome'] . ' excluído.' . $this->resumoExclusao($vinculos));
         } catch (\Throwable $e) {
-            $this->flash('Não foi possível excluir o cliente.', 'danger');
+            $this->flash('Não foi possível excluir o cliente: ' . $e->getMessage(), 'danger');
         }
         $this->redirect('/clientes');
+    }
+
+    private function vinculos(int $id): array
+    {
+        return [
+            'emprestimos' => (int) Database::scalar('SELECT COUNT(*) FROM emprestimos WHERE cliente_id = ?', [$id]),
+            'parcelas' => (int) Database::scalar('SELECT COUNT(*) FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)', [$id]),
+            'pagamentos' => (int) Database::scalar('SELECT COUNT(*) FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)', [$id, $id]),
+            'contratos' => (int) Database::scalar('SELECT COUNT(*) FROM contratos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)', [$id, $id]),
+            'aditivos' => (int) Database::scalar('SELECT COUNT(*) FROM aditivos WHERE contrato_id IN (SELECT id FROM contratos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))', [$id, $id]),
+            'estornos' => (int) Database::scalar('SELECT COUNT(*) FROM estornos WHERE pagamento_id IN (SELECT id FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))', [$id, $id]),
+            'encargos' => (int) Database::scalar(
+                'SELECT COUNT(*) FROM encargos
+                 WHERE parcela_id IN (SELECT id FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))
+                    OR pagamento_id IN (SELECT id FROM pagamentos WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))
+                    OR cobranca_id IN (SELECT id FROM cobrancas WHERE cliente_id = ?)',
+                [$id, $id, $id, $id]
+            ),
+            'cobrancas' => (int) Database::scalar('SELECT COUNT(*) FROM cobrancas WHERE cliente_id = ? OR parcela_id IN (SELECT id FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?))', [$id, $id]),
+            'renegociacoes' => (int) Database::scalar('SELECT COUNT(*) FROM renegociacoes WHERE cliente_id = ? OR emprestimo_id IN (SELECT id FROM emprestimos WHERE cliente_id = ?)', [$id, $id]),
+            'solicitacoes' => (int) Database::scalar('SELECT COUNT(*) FROM solicitacoes WHERE cliente_id = ?', [$id]),
+            'analises de crédito' => (int) Database::scalar('SELECT COUNT(*) FROM analises_credito WHERE solicitacao_id IN (SELECT id FROM solicitacoes WHERE cliente_id = ?)', [$id]),
+            'documentos' => (int) Database::scalar('SELECT COUNT(*) FROM documentos_clientes WHERE cliente_id = ?', [$id]),
+            'consentimentos LGPD' => (int) Database::scalar('SELECT COUNT(*) FROM consentimentos_lgpd WHERE cliente_id = ?', [$id]),
+        ];
+    }
+
+    private function resumoExclusao(array $vinculos): string
+    {
+        $partes = [];
+        foreach ($vinculos as $rotulo => $quantidade) {
+            if ($quantidade > 0) {
+                $partes[] = $quantidade . ' ' . $rotulo;
+            }
+        }
+
+        return $partes === [] ? '' : ' Também foram excluídos: ' . implode(', ', $partes) . '.';
     }
 
     private function dateOrNull(string $date): ?string

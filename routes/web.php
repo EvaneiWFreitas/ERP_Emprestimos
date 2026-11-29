@@ -8,6 +8,7 @@ use App\Controllers\AuthController;
 use App\Controllers\BackupController;
 use App\Controllers\CobrancaController;
 use App\Controllers\ClienteController;
+use App\Controllers\ContratacaoOnlineController;
 use App\Controllers\ContratoController;
 use App\Controllers\CreditController;
 use App\Controllers\DashboardController;
@@ -42,6 +43,7 @@ $router->get('/site/pagina/{slug}', [SiteController::class, 'pagina']);
 $router->get('/site/noticia/{slug}', [SiteController::class, 'noticia']);
 $router->post('/site/simular', [SiteController::class, 'simular'], [CsrfMiddleware::class]);
 $router->post('/site/contato', [SiteController::class, 'contato'], [CsrfMiddleware::class]);
+$router->post('/site/contratar', [SiteController::class, 'contratar'], [CsrfMiddleware::class]);
 $router->get('/perfil', [AuthController::class, 'perfil'], [AuthMiddleware::class]);
 $router->post('/perfil/senha', [AuthController::class, 'alterarSenha'], [AuthMiddleware::class, CsrfMiddleware::class]);
 
@@ -50,6 +52,7 @@ $router->get('/dashboard', [DashboardController::class, 'index'], [AuthMiddlewar
 $router->get('/clientes', [ClienteController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->get('/clientes/novo', [ClienteController::class, 'form'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->get('/clientes/{id}/editar', [ClienteController::class, 'form'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/clientes/{id}/confirmar-exclusao', [ClienteController::class, 'confirmarExclusao'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->get('/clientes/{id}', [ClienteController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->post('/clientes/salvar', [ClienteController::class, 'salvar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/clientes/{id}/excluir', [ClienteController::class, 'excluir'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
@@ -65,6 +68,12 @@ $router->post('/solicitacoes/{id}', [CreditController::class, 'show'], [AuthMidd
 $router->post('/solicitacoes/{id}/analisar', [CreditController::class, 'analisar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/converter', [CreditController::class, 'converterEmprestimo'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/status', [CreditController::class, 'atualizarStatus'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+
+$router->get('/contratacoes-online', [ContratacaoOnlineController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/contratacoes-online/{id}/editar', [ContratacaoOnlineController::class, 'edit'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/contratacoes-online/{id}/salvar', [ContratacaoOnlineController::class, 'update'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/contratacoes-online/{id}/excluir', [ContratacaoOnlineController::class, 'destroy'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->get('/contratacoes-online/{id}', [ContratacaoOnlineController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
 
 $router->get('/emprestimos', [EmprestimoController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->get('/emprestimos/{id}', [EmprestimoController::class, 'show'], [AuthMiddleware::class, LicenseMiddleware::class]);
@@ -106,6 +115,12 @@ $router->get('/relatorios/exportar', [RelatorioController::class, 'exportar'], [
 
 $router->get('/licenciamento', [LicenciamentoController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->post('/licenciamento/acao', [LicenciamentoController::class, 'acao'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/licenciamento/emitir', [LicenciamentoController::class, 'criar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->get('/licenciamento/{id}/editar', [LicenciamentoController::class, 'editar'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/licenciamento/{id}/salvar', [LicenciamentoController::class, 'salvar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/licenciamento/{id}/gerar-chaves', [LicenciamentoController::class, 'gerarChaves'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/licenciamento/{id}/assinar', [LicenciamentoController::class, 'assinar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->post('/licenciamento/{id}/excluir', [LicenciamentoController::class, 'excluir'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 
 $router->get('/auditoria', [AuditoriaController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 

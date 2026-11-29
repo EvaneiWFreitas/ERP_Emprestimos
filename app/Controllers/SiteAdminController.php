@@ -14,7 +14,7 @@ final class SiteAdminController extends Controller
     {
         $this->denyIfMissing('site', 'ver');
         $recursos = [
-            ['banners', 'Banners'], ['noticias', 'Notícias'], ['depoimentos', 'Depoimentos'],
+            ['banners', 'Carrossel da home'], ['noticias', 'Notícias'], ['depoimentos', 'Depoimentos'],
             ['perguntas_frequentes', 'Perguntas frequentes'], ['paginas_site', 'Páginas'],
             ['menu_site', 'Menu'], ['contatos_site', 'Contatos recebidos'],
         ];

@@ -7,6 +7,7 @@ $pfOuPj = $cliente['tipo'] === 'PF' ? 'Pessoa física' : 'Pessoa jurídica';
     <div><h2 class="page-title"><?= e($cliente['nome']) ?></h2><div class="page-subtitle"><?= e($pfOuPj) ?> · <?= e($cliente['codigo']) ?> · CPF/CNPJ <?= e(DocumentValidator::formatar($cliente['cpf_cnpj'])) ?></div></div>
     <div class="d-flex gap-2">
         <?php if (can('clientes', 'editar')): ?><a href="<?= e(base_url('/clientes/' . $id . '/editar')) ?>" class="btn btn-primary"><i class="bi bi-pencil"></i> Editar</a><?php endif; ?>
+        <?php if (can('clientes', 'excluir')): ?><a href="<?= e(base_url('/clientes/' . $id . '/confirmar-exclusao')) ?>" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Excluir</a><?php endif; ?>
         <a href="<?= e(base_url('/clientes')) ?>" class="btn btn-outline-secondary">Voltar</a>
     </div>
 </div>

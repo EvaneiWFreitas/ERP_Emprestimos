@@ -30,6 +30,9 @@ final class DashboardController extends Controller
             'juros_recebidos' => (float) Database::scalar('SELECT COALESCE(SUM(juros_mora),0) FROM pagamentos WHERE status = ?', ['CONFIRMADO']),
             'multas_recebidas' => (float) Database::scalar('SELECT COALESCE(SUM(multa),0) FROM pagamentos WHERE status = ?', ['CONFIRMADO']),
             'contratos_ativos' => (int) Database::scalar("SELECT COUNT(*) FROM contratos WHERE status IN ('GERADO','ASSINADO')"),
+            'solicitacoes_site' => can('solicitacoes', 'ver') ? (int) Database::scalar("SELECT COUNT(*) FROM solicitacoes WHERE origem = 'SITE'") : 0,
+            'solicitacoes_site_novas' => can('solicitacoes', 'ver') ? (int) Database::scalar("SELECT COUNT(*) FROM solicitacoes WHERE origem = 'SITE' AND status = 'NOVA'") : 0,
+            'mensagens_site_novas' => can('site', 'ver') ? (int) Database::scalar("SELECT COUNT(*) FROM contatos_site WHERE status = 'NOVO'") : 0,
         ];
         $stats['saldo_financeiro'] = (float) Database::scalar(
             "SELECT COALESCE(SUM(CASE WHEN tipo = 'ENTRADA' THEN valor ELSE -valor END),0) FROM movimentacoes_financeiras WHERE tipo <> 'TRANSFERENCIA'"
@@ -93,6 +96,16 @@ final class DashboardController extends Controller
              WHERE p.situacao NOT IN ('PAGA','CANCELADA') AND p.vencimento BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)
              ORDER BY p.vencimento LIMIT 6"
         );
+        $onlineRequests = can('solicitacoes', 'ver')
+            ? Database::fetchAll(
+                "SELECT s.id, s.protocolo, s.nome, s.valor_solicitado, s.status, s.created_at, p.nome AS produto
+                 FROM solicitacoes s LEFT JOIN produtos_emprestimo p ON p.id = s.produto_id
+                 WHERE s.origem = 'SITE' ORDER BY s.id DESC LIMIT 6"
+            )
+            : [];
+        $siteMessages = can('site', 'ver')
+            ? Database::fetchAll('SELECT id, nome, assunto, status, created_at FROM contatos_site ORDER BY id DESC LIMIT 6')
+            : [];
 
         if (!can('relatorios', 'ver') && !can('financeiro', 'ver') && !can('emprestimos', 'ver')) {
             foreach (['emprestimos_ativos', 'emprestimos_analise', 'emprestimos_aprovados', 'emprestimos_recusados', 'total_emprestado', 'total_recebido', 'total_a_receber', 'parcelas_vencidas', 'valores_atraso', 'juros_recebidos', 'multas_recebidas', 'contratos_ativos'] as $chave) {
@@ -113,6 +126,8 @@ final class DashboardController extends Controller
             'series' => $series,
             'recentLoans' => $recentLoans,
             'upcoming' => $upcoming,
+            'onlineRequests' => $onlineRequests,
+            'siteMessages' => $siteMessages,
             'licenca' => LicenseService::validate(),
         ]);
     }

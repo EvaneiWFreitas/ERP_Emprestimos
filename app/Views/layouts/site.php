@@ -36,7 +36,7 @@ $logoPath = (string) ($cfgSite['logo_path'] ?? config('logo_path', ''));
 <li class="nav-item"><a class="nav-link" href="<?= e(preg_match('/^https?:\/\//i', $link) ? $link : base_url($link)) ?>"><?= e($item['rotulo']) ?></a></li>
 <?php endforeach; ?>
 <li class="nav-item"><a class="nav-link" href="<?= e(base_url('/site#contato')) ?>">Contato</a></li>
-<li class="nav-item ms-lg-2"><a class="btn btn-cta btn-sm" href="<?= e(base_url('/site#simulador')) ?>"><i class="bi bi-calculator me-1"></i>Simular agora</a></li>
+<li class="nav-item ms-lg-2"><a class="btn btn-cta btn-sm" href="<?= e(base_url('/site#contratacao')) ?>"><i class="bi bi-pencil-square me-1"></i>Contratar online</a></li>
 <?php if (Auth::check()): ?><li class="nav-item"><a class="nav-link" href="<?= e(base_url('/dashboard')) ?>">Painel</a></li><?php else: ?><li class="nav-item"><a class="nav-link small" href="<?= e(base_url('/login')) ?>">Área restrita</a></li><?php endif; ?>
 </ul>
 </div>
@@ -57,6 +57,18 @@ $logoPath = (string) ($cfgSite['logo_path'] ?? config('logo_path', ''));
 <div class="site-footer-bottom d-flex flex-wrap justify-content-between gap-2"><span>© <?= date('Y') ?> <?= e($siteTitulo) ?>. Todos os direitos reservados.</span><span>Crédito responsável com transparência.</span></div>
 </div>
 </footer>
+<script>
+(function () {
+    var documento = document.getElementById('contratar_documento');
+    var tipo = document.getElementById('contratar_tipo');
+    if (!documento || !tipo) return;
+    documento.addEventListener('input', function () {
+        var digitos = documento.value.replace(/\D+/g, '');
+        if (digitos.length === 14) tipo.value = 'PJ';
+        if (digitos.length === 11) tipo.value = 'PF';
+    });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

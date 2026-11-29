@@ -23,7 +23,7 @@
             <td><?= (int) $row['emprestimos'] ?></td>
             <td class="text-end text-nowrap">
                 <?php if (can('clientes', 'editar')): ?><a class="btn btn-sm btn-outline-primary" href="<?= e(base_url('/clientes/' . $row['id'] . '/editar')) ?>"><i class="bi bi-pencil"></i></a><?php endif; ?>
-                <?php if (can('clientes', 'excluir')): ?><form method="post" class="d-inline" action="<?= e(base_url('/clientes/' . $row['id'] . '/excluir')) ?>"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger" data-confirm="Excluir ou inativar cliente?"><i class="bi bi-trash"></i></button></form><?php endif; ?>
+                <?php if (can('clientes', 'excluir')): ?><a class="btn btn-sm btn-outline-danger" href="<?= e(base_url('/clientes/' . $row['id'] . '/confirmar-exclusao')) ?>" title="Excluir cliente"><i class="bi bi-trash"></i></a><?php endif; ?>
             </td>
         </tr>
     <?php endforeach; ?>

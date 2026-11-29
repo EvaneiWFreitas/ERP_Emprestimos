@@ -16,7 +16,7 @@ $iconesVantagem = ['bi-lightning-charge', 'bi-calendar-check', 'bi-chat-dots', '
 <p class="lead"><?= e($cfg['site_descricao'] ?? '') ?></p>
 <div class="hero-actions">
 <a href="<?= e(base_url('/site#simulador')) ?>" class="btn btn-cta btn-lg"><i class="bi bi-calculator me-2"></i>Simular crédito</a>
-<a href="<?= e(base_url('/site#servicos')) ?>" class="btn btn-outline-light btn-lg"><i class="bi bi-grid me-2"></i>Conhecer serviços</a>
+<a href="<?= e(base_url('/site#contratacao')) ?>" class="btn btn-outline-light btn-lg"><i class="bi bi-pencil-square me-2"></i>Contratar online</a>
 </div>
 <div class="hero-trust">
 <span><i class="bi bi-check2-circle me-1"></i>Análise ágil</span>
@@ -25,11 +25,16 @@ $iconesVantagem = ['bi-lightning-charge', 'bi-calendar-check', 'bi-chat-dots', '
 </div>
 </div>
 <?php if (!empty($cfg['site_secao_banner']) && $banners !== []): ?>
-<div class="col-lg-4 d-none d-lg-block">
-<div id="siteBanner" class="carousel slide hero-banner-card" data-bs-ride="carousel">
+<div class="col-lg-4 mt-4 mt-lg-0">
+<div id="siteBanner" class="carousel slide hero-banner-card" data-bs-ride="carousel" data-bs-interval="6000" aria-label="Destaques do site">
+<div class="carousel-indicators">
+<?php foreach ($banners as $i => $b): ?>
+<button type="button" data-bs-target="#siteBanner" data-bs-slide-to="<?= (int) $i ?>" class="<?= $i === 0 ? 'active' : '' ?>" aria-label="Ir para o destaque <?= (int) $i + 1 ?>" <?= $i === 0 ? 'aria-current="true"' : '' ?>></button>
+<?php endforeach; ?>
+</div>
 <div class="carousel-inner">
 <?php foreach ($banners as $i => $b): ?>
-<div class="carousel-item <?= $i === 0 ? 'active' : '' ?>">
+<div class="carousel-item hero-banner-slide-<?= (int) $i % 3 ?> <?= $i === 0 ? 'active' : '' ?>">
 <?php if (!empty($b['imagem'])): ?><img src="<?= e(asset(ltrim($b['imagem'], '/'))) ?>" class="d-block w-100" alt="<?= e($b['titulo']) ?>"><?php endif; ?>
 <div class="hero-banner-caption"><h2><?= e($b['titulo']) ?></h2><p><?= e($b['subtitulo'] ?? '') ?></p><?php if (!empty($b['link'])): ?>
 <?php $bannerLink = (string) $b['link']; ?>
@@ -98,7 +103,7 @@ $iconesVantagem = ['bi-lightning-charge', 'bi-calendar-check', 'bi-chat-dots', '
 <div><i class="bi bi-calculator"></i><span><?= e($p['metodo']) ?></span></div>
 </div>
 <?php if (!empty($p['requisitos_site'])): ?><p class="small text-muted mb-3"><strong>Requisitos:</strong> <?= e($p['requisitos_site']) ?></p><?php endif; ?>
-<?php if (!empty($p['_simulavel'])): ?><a href="<?= e(base_url('/site#simulador')) ?>" class="btn btn-outline-primary w-100">Simular este produto</a><?php else: ?><a href="<?= e(base_url('/site#contato')) ?>" class="btn btn-outline-secondary w-100">Solicitar informações</a><?php endif; ?>
+<?php if (!empty($p['_simulavel'])): ?><a href="<?= e(base_url('/site#contratacao')) ?>" class="btn btn-outline-primary w-100">Contratar este produto</a><?php else: ?><a href="<?= e(base_url('/site#contato')) ?>" class="btn btn-outline-secondary w-100">Solicitar informações</a><?php endif; ?>
 </div>
 </div>
 </div>
@@ -137,6 +142,50 @@ $iconesVantagem = ['bi-lightning-charge', 'bi-calendar-check', 'bi-chat-dots', '
 </div>
 </div>
 </section>
+
+<?php if (!empty($cfg['site_secao_contratacao'])): ?>
+<section id="contratacao" class="site-section alt">
+<div class="container">
+<div class="section-heading"><span class="section-kicker">Contratação online</span><h2 class="section-title">Solicite seu empréstimo em poucos minutos</h2><p class="section-subtitle">Envie sua solicitação com os dados básicos. Nossa equipe analisa e retorna pelo e-mail informado.</p></div>
+<div class="row g-4 align-items-start">
+<div class="col-lg-4">
+<div class="feature-card card h-100"><div class="card-body">
+<div class="feature-icon"><i class="bi bi-file-earmark-check"></i></div>
+<h3 class="h5">Como funciona</h3>
+<ol class="text-muted small mb-4"><li>Escolha o produto e informe o valor desejado.</li><li>Preencha seus dados e a finalidade do crédito.</li><li>Acompanhe o retorno da análise pelo e-mail.</li></ol>
+<div class="legal-note"><p class="small mb-0">O envio desta solicitação não garante aprovação. A contratação depende de análise de crédito, validação documental e assinatura do contrato.</p></div>
+</div></div>
+</div>
+<div class="col-lg-8">
+<div class="site-panel card">
+<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><h3 class="h5 mb-0"><i class="bi bi-pencil-square me-2"></i>Formulário de solicitação</h3><span class="text-muted small"><i class="bi bi-shield-lock me-1"></i>Dados protegidos pela LGPD</span></div>
+<div class="card-body">
+<?php if ($produtosSimulaveis === []): ?>
+<div class="alert alert-warning mb-0">A contratação online estará disponível após a validação jurídica das condições dos produtos.</div>
+<?php else: ?>
+<form method="post" action="<?= e(base_url('/site/contratar')) ?>" class="row g-3"><?= csrf_field() ?>
+<div class="col-md-6"><label class="form-label" for="contratar_produto">Produto</label><select id="contratar_produto" name="produto_id" class="form-select" required><?php foreach ($produtosSimulaveis as $p): ?><option value="<?= e($p['id']) ?>"><?= e($p['nome']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-6"><label class="form-label" for="contratar_tipo">Tipo de cliente</label><select id="contratar_tipo" name="tipo_cliente" class="form-select" required><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select></div>
+<div class="col-md-6"><label class="form-label" for="contratar_nome">Nome completo / razão social</label><input id="contratar_nome" name="nome" class="form-control" minlength="3" maxlength="180" required></div>
+<div class="col-md-6"><label class="form-label" for="contratar_documento">CPF / CNPJ</label><input id="contratar_documento" name="cpf_cnpj" class="form-control" maxlength="20" required><div class="form-text">11 dígitos para CPF ou 14 para CNPJ; o tipo é ajustado automaticamente.</div></div>
+<div class="col-md-6"><label class="form-label" for="contratar_email">E-mail</label><input id="contratar_email" name="email" type="email" class="form-control" maxlength="150" required></div>
+<div class="col-md-6"><label class="form-label" for="contratar_telefone">Telefone</label><input id="contratar_telefone" name="telefone" class="form-control" maxlength="30"></div>
+<div class="col-md-4"><label class="form-label" for="contratar_valor">Valor desejado (R$)</label><input id="contratar_valor" name="valor_solicitado" type="number" step="0.01" min="1" class="form-control" required></div>
+<div class="col-md-4"><label class="form-label" for="contratar_parcelas">Parcelas desejadas</label><input id="contratar_parcelas" name="parcelas" type="number" min="1" max="360" class="form-control" value="12" required></div>
+<div class="col-md-4"><label class="form-label" for="contratar_renda">Renda / faturamento (R$)</label><input id="contratar_renda" name="renda_faturamento" type="number" step="0.01" min="0" class="form-control" required></div>
+<div class="col-12"><label class="form-label" for="contratar_finalidade">Finalidade do crédito</label><input id="contratar_finalidade" name="finalidade" class="form-control" minlength="5" maxlength="255" placeholder="Ex.: capital de giro, reforma, consolidação de dívidas" required></div>
+<div class="col-12"><label class="form-label" for="contratar_mensagem">Mensagem (opcional)</label><textarea id="contratar_mensagem" name="mensagem" class="form-control" rows="3" maxlength="1000" placeholder="Conte-nos mais sobre sua solicitação"></textarea></div>
+<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="aceite_lgpd" value="1" id="contratar_lgpd" required><label class="form-check-label small" for="contratar_lgpd">Autorizo o tratamento dos meus dados pessoais exclusivamente para análise de crédito, nos termos da LGPD.</label></div></div>
+<div class="col-12"><div class="d-none"><label for="contratar_website">Deixe este campo em branco</label><input id="contratar_website" name="website" type="text" tabindex="-1" autocomplete="off"></div><button class="btn btn-cta"><i class="bi bi-send-check me-1"></i>Enviar solicitação</button></div>
+</form>
+<?php endif; ?>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<?php endif; ?>
 
 <?php if (!empty($cfg['site_secao_vantagens'])): ?>
 <section id="vantagens" class="site-section alt">

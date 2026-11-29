@@ -74,3 +74,50 @@ Stack trace:
 [29-Nov-2026 06:33:41 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
 [29-Nov-2026 06:41:01 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
 [29-Nov-2026 06:41:01 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:47:39 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:47:39 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:52:45 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 06:52:45 America/Sao_Paulo] Falha ao enviar e-mail de contato do site para contato@exemplo.local
+[29-Nov-2026 06:52:55 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 06:52:55 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:12:04 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 07:12:04 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 07:12:05 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:12:05 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:17:40 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:18:04 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 07:18:08 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 07:22:56 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:37:53 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:37:53 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:37:56 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 07:37:56 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 07:44:02 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 07:44:02 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 07:48:34 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:48:58 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 07:48:58 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 07:50:34 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 07:50:34 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 07:54:14 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:59:47 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 07:59:47 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:05:38 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:08:39 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 08:08:39 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 08:09:08 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 08:10:48 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:10:48 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:15:51 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:20:01 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 08:20:01 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 08:20:57 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:22:34 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 08:22:34 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 08:22:57 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 08:23:15 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 08:27:05 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:28:18 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[29-Nov-2026 08:28:18 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[29-Nov-2026 08:33:02 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:38:14 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.

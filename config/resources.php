@@ -66,12 +66,12 @@ return [
         ],
     ],
     'banners' => [
-        'titulo' => 'Banners do site',
-        'singular' => 'Banner',
+        'titulo' => 'Carrossel da home',
+        'singular' => 'Slide do carrossel',
         'tabela' => 'banners',
         'modulo' => 'site',
         'ordem' => 'ordem ASC',
-        'colunas' => ['titulo', 'subtitulo', 'imagem', 'ordem', 'ativo'],
+        'colunas' => ['titulo', 'subtitulo', 'imagem', 'link', 'ordem', 'ativo'],
         'campos' => [
             'titulo' => ['label' => 'Título', 'tipo' => 'text', 'required' => true],
             'subtitulo' => ['label' => 'Subtítulo', 'tipo' => 'text'],

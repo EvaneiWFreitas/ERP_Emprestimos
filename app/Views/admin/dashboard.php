@@ -5,6 +5,12 @@
         <a href="<?= e(base_url('/site')) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i>Ver site público</a>
     </div>
 </div>
+<?php if (can('solicitacoes', 'ver') && (int) $stats['solicitacoes_site_novas'] > 0): ?>
+<div class="alert alert-warning d-flex justify-content-between align-items-center gap-3">
+    <div><i class="bi bi-bell me-2"></i><strong>Contratações online:</strong> <?= (int) $stats['solicitacoes_site_novas'] ?> aguardando análise.</div>
+    <a href="<?= e(base_url('/contratacoes-online?status=NOVA')) ?>" class="btn btn-sm btn-outline-warning text-nowrap">Abrir contratações</a>
+</div>
+<?php endif; ?>
 <?php
 $cards = [
     ['Total de clientes', $stats['clientes'], 'people', 'primary'],
@@ -23,6 +29,9 @@ $cards = [
     ['Inadimplência', number_format($stats['inadimplencia'], 2, ',', '.') . '%', 'pie-chart', 'warning'],
     ['Saldo financeiro', money($stats['saldo_financeiro']), 'coin', 'primary'],
     ['Contratos ativos', $stats['contratos_ativos'], 'file-earmark-check', 'info'],
+    ['Contratações online', $stats['solicitacoes_site'], 'person-badge', 'primary'],
+    ['Contratações novas', $stats['solicitacoes_site_novas'], 'envelope-open', 'warning'],
+    ['Mensagens do site', $stats['mensagens_site_novas'], 'chat-text', 'info'],
 ];
 ?>
 <div class="row g-3">
@@ -65,6 +74,42 @@ $cards = [
         <?php if ($upcoming === []): ?><tr><td colspan="3" class="text-center text-muted py-4">Nenhum vencimento no período.</td></tr><?php endif; ?>
         </tbody></table>
     </div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-8">
+        <div class="card card-erp h-100">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-person-badge me-1"></i>Contratações online <span class="badge bg-warning text-dark ms-1"><?= (int) ($stats['solicitacoes_site_novas'] ?? 0) ?> novas</span></span>
+                <?php if (can('solicitacoes', 'ver')): ?><a href="<?= e(base_url('/contratacoes-online')) ?>" class="btn btn-sm btn-outline-primary">Ver todas</a><?php endif; ?>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm table-erp"><thead><tr><th>Protocolo</th><th>Solicitante</th><th>Produto</th><th>Valor</th><th>Status</th><th>Data</th></tr></thead><tbody>
+                <?php foreach ($onlineRequests as $item): ?>
+                    <tr><td><?php if (can('solicitacoes', 'ver')): ?><a href="<?= e(base_url('/contratacoes-online/' . $item['id'])) ?>"><?= e($item['protocolo']) ?></a><?php else: ?><?= e($item['protocolo']) ?><?php endif; ?></td><td><?= e($item['nome']) ?></td><td><?= e($item['produto'] ?? '-') ?></td><td><?= e(money($item['valor_solicitado'])) ?></td><td><?= e($item['status']) ?></td><td><?= e(data_br($item['created_at'])) ?></td></tr>
+                <?php endforeach; ?>
+                <?php if ($onlineRequests === []): ?><tr><td colspan="6" class="text-center text-muted py-4">Nenhuma solicitação recebida pelo site.</td></tr><?php endif; ?>
+                </tbody></table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-erp h-100">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><i class="bi bi-chat-text me-1"></i>Mensagens recebidas</span>
+                <?php if (can('site', 'ver')): ?><a href="<?= e(base_url('/gerenciar/contatos_site')) ?>" class="btn btn-sm btn-outline-primary">Ver todas</a><?php endif; ?>
+            </div>
+            <div class="card-body">
+                <?php if ($siteMessages === []): ?><p class="text-muted text-center py-4 mb-0">Nenhuma mensagem recebida.</p><?php endif; ?>
+                <?php foreach ($siteMessages as $item): ?>
+                    <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+                        <div><div class="fw-semibold small"><?= e($item['nome']) ?></div><div class="text-muted small"><?= e($item['assunto']) ?></div></div>
+                        <span class="text-muted small ms-2"><?= e(data_br($item['created_at'])) ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>

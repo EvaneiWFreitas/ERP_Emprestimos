@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Request;
 use App\Services\AmortizationService;
+use App\Services\DocumentValidator;
 use App\Services\LegalComplianceService;
 use App\Services\MailService;
 use App\Services\MathService;
@@ -143,6 +144,96 @@ final class SiteController extends Controller
         $this->redirect('/site');
     }
 
+    public function contratar(Request $request): void
+    {
+        if (!$this->validateCsrf($request)) {
+            $this->flash('Token inválido.', 'danger');
+            $this->redirect('/site#contratacao');
+        }
+        if (trim((string) $request->input('website', '')) !== '') {
+            $this->redirect('/site');
+        }
+
+        $produtoId = (int) $request->input('produto_id', 0);
+        $produto = Database::fetch('SELECT * FROM produtos_emprestimo WHERE id = ? AND ativo = 1 AND site_ativo = 1', [$produtoId]);
+        $documento = DocumentValidator::onlyDigits((string) $request->input('cpf_cnpj', ''));
+        $tipoCliente = strtoupper(trim((string) $request->input('tipo_cliente', 'PF')));
+        if (strlen($documento) === 14) {
+            $tipoCliente = 'PJ';
+        } elseif (strlen($documento) === 11) {
+            $tipoCliente = 'PF';
+        } elseif (!in_array($tipoCliente, ['PF', 'PJ'], true)) {
+            $tipoCliente = 'PF';
+        }
+        $nome = trim((string) $request->input('nome', ''));
+        $email = mb_strtolower(trim((string) $request->input('email', '')));
+        $telefone = trim((string) $request->input('telefone', ''));
+        $valor = MathService::roundMoney((float) $request->input('valor_solicitado', 0));
+        $parcelas = max(1, min(360, (int) $request->input('parcelas', 12)));
+        $renda = MathService::roundMoney((float) $request->input('renda_faturamento', 0));
+        $finalidade = mb_substr(trim((string) $request->input('finalidade', '')), 0, 255);
+        $mensagem = mb_substr(trim((string) $request->input('mensagem', '')), 0, 1000);
+        $aceiteLgpd = (string) $request->input('aceite_lgpd', '') === '1';
+
+        $errors = [];
+        if (!$produto || !LegalComplianceService::canOperate($produto)) {
+            $errors[] = 'Este produto não está disponível para contratação online.';
+        }
+        if ($produto && !in_array((string) $produto['tipo_cliente'], [$tipoCliente, 'AMBOS'], true)) {
+            $errors[] = 'Produto não disponível para este tipo de cliente.';
+        }
+        if (mb_strlen($nome) < 3) $errors[] = 'Informe o nome completo.';
+        if (!DocumentValidator::validarDocumento($tipoCliente, $documento)) $errors[] = $tipoCliente === 'PJ' ? 'CNPJ inválido. Confira os dígitos.' : 'CPF inválido. Confira os dígitos ou informe um CNPJ com 14 dígitos.';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Informe um e-mail válido.';
+        if ($telefone !== '' && mb_strlen($telefone) < 8) $errors[] = 'Informe um telefone válido.';
+        if ($valor <= 0) $errors[] = 'Informe o valor desejado.';
+        if ($renda < 0) $errors[] = 'A renda não pode ser negativa.';
+        if (mb_strlen($finalidade) < 5) $errors[] = 'Descreva a finalidade do crédito.';
+        if (!$aceiteLgpd) $errors[] = 'É necessário aceitar o tratamento dos dados conforme a LGPD.';
+        if ($produto) {
+            if ((float) ($produto['valor_min'] ?? 0) > 0 && $valor < (float) $produto['valor_min']) $errors[] = 'Valor abaixo do mínimo do produto.';
+            if ((float) ($produto['valor_max'] ?? 0) > 0 && $valor > (float) $produto['valor_max']) $errors[] = 'Valor acima do máximo do produto.';
+            if ($parcelas < (int) ($produto['prazo_min'] ?? 1) || $parcelas > (int) ($produto['prazo_max'] ?? 360)) $errors[] = 'Prazo fora dos limites do produto.';
+        }
+        if ($errors !== []) {
+            $this->flash(implode(' ', $errors), 'danger');
+            $this->redirect('/site#contratacao');
+        }
+
+        do {
+            $protocolo = 'SOL-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(4)));
+        } while (Database::fetch('SELECT 1 FROM solicitacoes WHERE protocolo = ?', [$protocolo]));
+
+        $observacoes = 'Contratação online via site. Parcelas desejadas: ' . $parcelas . '.'
+            . ($mensagem !== '' ? ' Mensagem: ' . $mensagem : '')
+            . ' Aceite LGPD registrado em ' . date('Y-m-d H:i:s') . '.';
+        Database::query(
+            'INSERT INTO solicitacoes (protocolo, cliente_id, produto_id, tipo_cliente, nome, cpf_cnpj, email, telefone, valor_solicitado, finalidade, renda_faturamento, origem, status, observacoes, created_at)
+             VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+            [
+                $protocolo, $produtoId, $tipoCliente, $nome, DocumentValidator::formatar($documento), $email, $telefone,
+                $valor, $finalidade, $renda, 'SITE', 'NOVA', $observacoes,
+            ]
+        );
+        $id = (int) Database::pdo()->lastInsertId();
+        Audit::registrar('criar', 'solicitacoes', 'solicitacoes', $id, ['protocolo' => $protocolo, 'origem' => 'SITE']);
+
+        $destinatario = trim((string) config('empresa_email', ''));
+        if ($destinatario !== '') {
+            $corpo = '<p><strong>Protocolo:</strong> ' . e($protocolo) . '</p>'
+                . '<p><strong>Nome:</strong> ' . e($nome) . '</p>'
+                . '<p><strong>Documento:</strong> ' . e(DocumentValidator::formatar($documento)) . '</p>'
+                . '<p><strong>E-mail:</strong> ' . e($email) . '</p>'
+                . '<p><strong>Valor solicitado:</strong> ' . e(money($valor)) . '</p>'
+                . '<p><strong>Finalidade:</strong> ' . e($finalidade) . '</p>';
+            if (!MailService::send($destinatario, 'Nova solicitação de crédito online: ' . $protocolo, $corpo)) {
+                error_log('Falha ao enviar e-mail de solicitação online para ' . $destinatario);
+            }
+        }
+        $this->flash('Solicitação ' . $protocolo . ' enviada. Nossa equipe entrará em contato pelo e-mail informado.');
+        $this->redirect('/site#contratacao');
+    }
+
     private function configSite(): array
     {
         $defaults = [
@@ -155,6 +246,7 @@ final class SiteController extends Controller
             'site_secao_sobre' => '1',
             'site_secao_produtos' => '1',
             'site_secao_simulador' => '1',
+            'site_secao_contratacao' => '1',
             'site_secao_vantagens' => '1',
             'site_secao_como_funciona' => '1',
             'site_secao_faq' => '1',

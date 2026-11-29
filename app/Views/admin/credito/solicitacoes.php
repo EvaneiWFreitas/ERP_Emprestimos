@@ -5,6 +5,7 @@
 <div class="card card-erp"><div class="card-body">
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-3"><select name="status" class="form-select"><option value="">Todos os status</option><?php foreach (['NOVA', 'EM_ANALISE', 'DOCUMENTOS', 'APROVADA', 'REPROVADA'] as $s): ?><option value="<?= $s ?>" <?= $status === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?></select></div>
+    <div class="col-md-3"><select name="origem" class="form-select"><option value="">Todas as origens</option><?php foreach (['SITE' => 'Site público', 'INTERNO' => 'Interno'] as $valor => $rotulo): ?><option value="<?= e($valor) ?>" <?= $origem === $valor ? 'selected' : '' ?>><?= e($rotulo) ?></option><?php endforeach; ?></select></div>
     <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
 </form>
 <div class="table-responsive"><table class="table table-hover table-erp datatable w-100">

@@ -20,11 +20,16 @@ final class CreditController extends Controller
     {
         $this->denyIfMissing('solicitacoes', 'ver');
         $status = (string) $request->input('status', '');
+        $origem = strtoupper((string) $request->input('origem', ''));
         $where = ['1=1'];
         $params = [];
         if (in_array($status, ['NOVA', 'EM_ANALISE', 'DOCUMENTOS', 'APROVADA', 'REPROVADA'], true)) {
             $where[] = 's.status = ?';
             $params[] = $status;
+        }
+        if (in_array($origem, ['SITE', 'INTERNO'], true)) {
+            $where[] = 's.origem = ?';
+            $params[] = $origem;
         }
         $rows = Database::fetchAll(
             'SELECT s.*, c.codigo AS cliente_codigo, p.nome AS produto_nome,
@@ -39,6 +44,7 @@ final class CreditController extends Controller
             'titulo' => 'Solicitações de crédito',
             'rows' => $rows,
             'status' => $status,
+            'origem' => $origem,
         ]);
     }
 

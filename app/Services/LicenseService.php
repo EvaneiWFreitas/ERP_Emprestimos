@@ -35,6 +35,23 @@ final class LicenseService
         return ROOT_PATH . 'config/license_public.pem';
     }
 
+    public static function generateKey(): string
+    {
+        $part = static fn (): string => strtoupper(bin2hex(random_bytes(2)));
+
+        return 'ERP-' . $part() . '-' . $part() . '-' . $part() . '-' . $part();
+    }
+
+    public static function generateInstallationId(): string
+    {
+        return bin2hex(random_bytes(10));
+    }
+
+    public static function signLicense(array $row): string
+    {
+        return self::signPayload(self::payloadFrom($row));
+    }
+
     public static function ensureKeyPair(): void
     {
         $privatePath = self::privateKeyPath();
@@ -138,7 +155,7 @@ final class LicenseService
             return false;
         }
         if ($signature !== '' && isset($row['id'])) {
-            Database::query('UPDATE licencas SET assinatura = ? WHERE id = ?', [self::signPayload(self::payloadFrom($row)), $row['id']]);
+            Database::query('UPDATE licencas SET assinatura = ? WHERE id = ?', [self::signLicense($row), $row['id']]);
         }
 
         return true;
@@ -150,9 +167,8 @@ final class LicenseService
         $dias = max(1, (int) ($data['dias'] ?? 30));
         $activation = date('Y-m-d H:i:s');
         $expiry = date('Y-m-d H:i:s', time() + $dias * 86400);
-        $licenseKey = 'ERP-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)))
-            . '-' . strtoupper(bin2hex(random_bytes(2))) . '-' . strtoupper(bin2hex(random_bytes(2)));
-        $installationId = bin2hex(random_bytes(10));
+        $licenseKey = self::generateKey();
+        $installationId = self::generateInstallationId();
 
         $row = [
             'chave' => $licenseKey,
@@ -165,7 +181,7 @@ final class LicenseService
             'dias_contratados' => $dias,
             'status' => 'ATIVA',
         ];
-        $row['assinatura'] = self::signPayload(self::payloadFrom($row));
+        $row['assinatura'] = self::signLicense($row);
 
         $id = Database::query(
             'INSERT INTO licencas (proprietario, empresa_licenciada, cnpj, chave, installation_id, data_ativacao,
@@ -285,7 +301,7 @@ final class LicenseService
 
         $updated = Database::fetch('SELECT * FROM licencas WHERE id = ?', [$id]);
         if ($updated) {
-            $signature = self::signPayload(self::payloadFrom($updated));
+            $signature = self::signLicense($updated);
             Database::query('UPDATE licencas SET assinatura = ? WHERE id = ?', [$signature, $id]);
         }
         self::history($id, $action, 'Ação administrativa registrada');
