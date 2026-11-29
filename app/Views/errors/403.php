@@ -1,0 +1,1 @@
+<div class="alert alert-warning"><h2 class="h5">Acesso negado</h2><p>Você não possui permissão para acessar este módulo.</p><a href="<?= e(base_url('/dashboard')) ?>" class="btn btn-primary">Voltar ao dashboard</a></div>

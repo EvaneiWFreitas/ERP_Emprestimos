@@ -1,0 +1,6 @@
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="page-title">Contratos</h2><div class="page-subtitle">Documentos gerados a partir de modelos com revisão jurídica aprovada.</div></div></div>
+<div class="card card-erp"><div class="card-body"><div class="table-responsive"><table class="table table-hover table-erp datatable w-100">
+<thead><tr><th>Número</th><th>Cliente</th><th>Empréstimo</th><th>Valor total</th><th>Status</th><th>Assinado em</th><th></th></tr></thead><tbody>
+<?php foreach ($rows as $c): ?><tr><td><a href="<?= e(base_url('/contratos/' . $c['id'])) ?>"><?= e($c['numero']) ?></a></td><td><?= e($c['cliente_nome']) ?></td><td><?= e($c['emprestimo_numero']) ?></td><td><?= e(money($c['valor_total'])) ?></td><td><?= e($c['status']) ?></td><td><?= e(data_br($c['assinado_em'] ?? '')) ?></td><td><?php if (can('contratos', 'exportar')): ?><a class="btn btn-sm btn-outline-danger" href="<?= e(base_url('/contratos/' . $c['id'] . '/pdf')) ?>">PDF</a><?php endif; ?></td></tr><?php endforeach; ?>
+<?php if ($rows === []): ?><tr><td colspan="7" class="text-muted text-center py-3">Nenhum contrato gerado.</td></tr><?php endif; ?>
+</tbody></table></div></div></div>

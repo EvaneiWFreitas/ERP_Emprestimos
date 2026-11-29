@@ -1,0 +1,1 @@
+<div class="alert alert-danger"><h2 class="h5">Sessão expirada ou token inválido</h2><p>Recarregue a página e tente novamente.</p><a href="<?= e(base_url('/dashboard')) ?>" class="btn btn-primary">Recarregar</a></div>

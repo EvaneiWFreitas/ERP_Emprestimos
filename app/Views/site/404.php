@@ -1,0 +1,1 @@
+<div class="container py-5 text-center"><h1 class="display-4">404</h1><p class="lead">Conteúdo não encontrado.</p><a href="<?= e(base_url('/site')) ?>" class="btn btn-primary">Voltar ao início</a></div>

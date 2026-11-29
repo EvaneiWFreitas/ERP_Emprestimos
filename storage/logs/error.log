@@ -1,0 +1,69 @@
+[28-Nov-2026 12:56:51 America/Sao_Paulo] Exceção não tratada: App\Middleware\CsrfMiddleware::handle(): Argument #2 ($next) must be of type callable, array given, called in C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php on line 57 em C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\CsrfMiddleware.php:13
+[28-Nov-2026 12:56:51 America/Sao_Paulo] PHP Warning:  Undefined variable $debug in C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php on line 53
+[28-Nov-2026 13:03:10 America/Sao_Paulo] Exceção não tratada: SQLSTATE[HY093]: Invalid parameter number em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:63
+[28-Nov-2026 13:03:50 America/Sao_Paulo] Exceção não tratada: Class "DocumentValidator" not found em C:\xampp\htdocs\ERP_Emprestimos\app\Views\admin\clientes\list.php:19
+[28-Nov-2026 13:08:56 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'renda_mensal' in 'SELECT' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[28-Nov-2026 13:10:44 America/Sao_Paulo] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\PagamentoController.php on line 3
+Stack trace:
+#0 C:\xampp\htdocs\ERP_Emprestimos\vendor\composer\ClassLoader.php(427): {closure:Composer\Autoload\ClassLoader::initializeIncludeClosure():575}('C:\\xampp\\htdocs...')
+#1 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(81): Composer\Autoload\ClassLoader->loadClass('App\\Controllers...')
+#2 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(54): App\Core\Router->invoke(Array, Object(App\Core\Request))
+#3 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\LicenseMiddleware.php(31): App\Core\Router->{closure:App\Core\Router::dispatch():53}(Object(App\Core\Request))
+#4 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\LicenseMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#5 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\AuthMiddleware.php(19): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#6 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\AuthMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#7 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(86): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#8 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(62): App\Core\Router->invoke(Object(Closure), Object(App\Core\Request))
+#9 C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php(66): App\Core\Router->dispatch(Object(App\Core\Request))
+#10 C:\xampp\htdocs\ERP_Emprestimos\public\index.php(5): require('C:\\xampp\\htdocs...')
+#11 {main}
+[28-Nov-2026 13:10:44 America/Sao_Paulo] PHP Fatal error:  strict_types declaration must be the very first statement in the script in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\PagamentoController.php on line 3
+Stack trace:
+#0 C:\xampp\htdocs\ERP_Emprestimos\vendor\composer\ClassLoader.php(427): {closure:Composer\Autoload\ClassLoader::initializeIncludeClosure():575}('C:\\xampp\\htdocs...')
+#1 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(81): Composer\Autoload\ClassLoader->loadClass('App\\Controllers...')
+#2 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(54): App\Core\Router->invoke(Array, Object(App\Core\Request))
+#3 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\LicenseMiddleware.php(31): App\Core\Router->{closure:App\Core\Router::dispatch():53}(Object(App\Core\Request))
+#4 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\LicenseMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#5 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\AuthMiddleware.php(19): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#6 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\AuthMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#7 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(86): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#8 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(62): App\Core\Router->invoke(Object(Closure), Object(App\Core\Request))
+#9 C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php(66): App\Core\Router->dispatch(Object(App\Core\Request))
+#10 C:\xampp\htdocs\ERP_Emprestimos\public\index.php(5): require('C:\\xampp\\htdocs...')
+#11 {main}
+[28-Nov-2026 13:11:18 America/Sao_Paulo] Exceção não tratada: Class "App\Controllers\PagamentoController" not found em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php:81
+[28-Nov-2026 13:11:18 America/Sao_Paulo] PHP Warning:  http_response_code(): Cannot set response code - headers already sent (output started at C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\PagamentoController.php:1) in C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php on line 52
+[28-Nov-2026 13:11:18 America/Sao_Paulo] Exceção não tratada: Class "App\Controllers\PagamentoController" not found em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php:81
+[28-Nov-2026 13:11:18 America/Sao_Paulo] PHP Warning:  http_response_code(): Cannot set response code - headers already sent (output started at C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\PagamentoController.php:1) in C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php on line 52
+[28-Nov-2026 13:11:36 America/Sao_Paulo] PHP Fatal error:  Cannot redeclare App\Controllers\PagamentoController::form() in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\PagamentoController.php on line 202
+Stack trace:
+#0 C:\xampp\htdocs\ERP_Emprestimos\vendor\composer\ClassLoader.php(427): {closure:Composer\Autoload\ClassLoader::initializeIncludeClosure():575}('C:\\xampp\\htdocs...')
+#1 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(81): Composer\Autoload\ClassLoader->loadClass('App\\Controllers...')
+#2 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(54): App\Core\Router->invoke(Array, Object(App\Core\Request))
+#3 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\LicenseMiddleware.php(31): App\Core\Router->{closure:App\Core\Router::dispatch():53}(Object(App\Core\Request))
+#4 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\LicenseMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#5 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\AuthMiddleware.php(19): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#6 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\AuthMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#7 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(86): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#8 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(62): App\Core\Router->invoke(Object(Closure), Object(App\Core\Request))
+#9 C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php(66): App\Core\Router->dispatch(Object(App\Core\Request))
+#10 C:\xampp\htdocs\ERP_Emprestimos\public\index.php(5): require('C:\\xampp\\htdocs...')
+#11 {main}
+[28-Nov-2026 13:11:37 America/Sao_Paulo] PHP Fatal error:  Cannot redeclare App\Controllers\PagamentoController::form() in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\PagamentoController.php on line 202
+Stack trace:
+#0 C:\xampp\htdocs\ERP_Emprestimos\vendor\composer\ClassLoader.php(427): {closure:Composer\Autoload\ClassLoader::initializeIncludeClosure():575}('C:\\xampp\\htdocs...')
+#1 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(81): Composer\Autoload\ClassLoader->loadClass('App\\Controllers...')
+#2 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(54): App\Core\Router->invoke(Array, Object(App\Core\Request))
+#3 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\LicenseMiddleware.php(31): App\Core\Router->{closure:App\Core\Router::dispatch():53}(Object(App\Core\Request))
+#4 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\LicenseMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#5 C:\xampp\htdocs\ERP_Emprestimos\app\Middleware\AuthMiddleware.php(19): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#6 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(59): App\Middleware\AuthMiddleware->handle(Object(App\Core\Request), Object(Closure))
+#7 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(86): App\Core\Router->{closure:App\Core\Router::dispatch():59}(Object(App\Core\Request))
+#8 C:\xampp\htdocs\ERP_Emprestimos\app\Core\Router.php(62): App\Core\Router->invoke(Object(Closure), Object(App\Core\Request))
+#9 C:\xampp\htdocs\ERP_Emprestimos\config\bootstrap.php(66): App\Core\Router->dispatch(Object(App\Core\Request))
+#10 C:\xampp\htdocs\ERP_Emprestimos\public\index.php(5): require('C:\\xampp\\htdocs...')
+#11 {main}
+[28-Nov-2026 13:25:05 America/Sao_Paulo] PHP Deprecated:  fputcsv(): the $escape parameter must be provided as its default value will change in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\RelatorioController.php on line 57
+[28-Nov-2026 13:25:05 America/Sao_Paulo] PHP Deprecated:  fputcsv(): the $escape parameter must be provided as its default value will change in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\RelatorioController.php on line 59
+[28-Nov-2026 21:57:01 America/Sao_Paulo] PHP Warning:  Undefined variable $request in C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\LgpdController.php on line 101
+[28-Nov-2026 21:57:01 America/Sao_Paulo] Exceção não tratada: Call to a member function ip() on null em C:\xampp\htdocs\ERP_Emprestimos\app\Controllers\LgpdController.php:101

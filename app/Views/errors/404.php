@@ -1,0 +1,1 @@
+<div class="alert alert-secondary"><h2 class="h5">Página não encontrada</h2><p>O endereço solicitado não existe ou foi movido.</p><a href="<?= e(base_url('/dashboard')) ?>" class="btn btn-primary">Ir para o dashboard</a></div>

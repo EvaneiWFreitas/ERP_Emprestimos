@@ -1,0 +1,75 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h2 class="page-title">Dashboard financeiro</h2><div class="page-subtitle">Indicadores apurados diretamente das operações registradas.</div></div>
+    <span class="badge bg-light text-dark border">Licença: <?= e($licenca['status']) ?> · <?= (int) $licenca['dias_restantes'] ?> dias</span>
+</div>
+<?php
+$cards = [
+    ['Total de clientes', $stats['clientes'], 'people', 'primary'],
+    ['Pessoa física', $stats['clientes_pf'], 'person', 'info'],
+    ['Pessoa jurídica', $stats['clientes_pj'], 'building', 'info'],
+    ['Empréstimos ativos', $stats['emprestimos_ativos'], 'cash-stack', 'success'],
+    ['Em análise', $stats['emprestimos_analise'], 'hourglass-split', 'warning'],
+    ['Recusados', $stats['emprestimos_recusados'], 'x-circle', 'danger'],
+    ['Total emprestado', money($stats['total_emprestado']), 'bank', 'primary'],
+    ['Total recebido', money($stats['total_recebido']), 'currency-dollar', 'success'],
+    ['Total a receber', money($stats['total_a_receber']), 'wallet2', 'info'],
+    ['Parcelas vencidas', $stats['parcelas_vencidas'], 'calendar-x', 'danger'],
+    ['Valores em atraso', money($stats['valores_atraso']), 'exclamation-triangle', 'danger'],
+    ['Juros recebidos', money($stats['juros_recebidos']), 'graph-up', 'success'],
+    ['Multas recebidas', money($stats['multas_recebidas']), 'receipt', 'success'],
+    ['Inadimplência', number_format($stats['inadimplencia'], 2, ',', '.') . '%', 'pie-chart', 'warning'],
+    ['Saldo financeiro', money($stats['saldo_financeiro']), 'coin', 'primary'],
+    ['Contratos ativos', $stats['contratos_ativos'], 'file-earmark-check', 'info'],
+];
+?>
+<div class="row g-3">
+    <?php foreach ($cards as [$label, $value, $icon, $color]): ?>
+        <div class="col-6 col-md-4 col-xl-3">
+            <div class="card card-erp stat-card h-100 anim-in">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <span class="text-muted small"><?= e($label) ?></span>
+                        <i class="bi bi-<?= e($icon) ?> text-<?= e($color) ?>"></i>
+                    </div>
+                    <div class="stat-value mt-2"><?= e((string) $value) ?></div>
+                </div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Empréstimos por mês e evolução da carteira</div><div class="card-body"><canvas id="chartEmprestimos" height="110"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Receitas x despesas mensais</div><div class="card-body"><canvas id="chartFinanceiro" height="110"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Pagamentos recebidos</div><div class="card-body"><canvas id="chartPagamentos" height="110"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card card-erp h-100"><div class="card-header">Inadimplência por mês de vencimento (%)</div><div class="card-body"><canvas id="chartInadimplencia" height="110"></canvas></div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-7"><div class="card card-erp h-100"><div class="card-header">Últimos empréstimos</div><div class="card-body table-responsive">
+        <table class="table table-sm table-erp"><thead><tr><th>Número</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Liberação</th></tr></thead><tbody>
+        <?php foreach ($recentLoans as $loan): ?>
+            <tr><td><a href="<?= e(base_url('/emprestimos/' . $loan['id'])) ?>"><?= e($loan['numero']) ?></a></td><td><?= e($loan['cliente']) ?></td><td><?= e(money($loan['valor_aprovado'])) ?></td><td><?= e($loan['status']) ?></td><td><?= e(data_br($loan['data_liberacao'])) ?></td></tr>
+        <?php endforeach; ?>
+        <?php if ($recentLoans === []): ?><tr><td colspan="5" class="text-center text-muted py-4">Nenhum empréstimo registrado.</td></tr><?php endif; ?>
+        </tbody></table>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card card-erp h-100"><div class="card-header">Próximos vencimentos (30 dias)</div><div class="card-body table-responsive">
+        <table class="table table-sm table-erp"><thead><tr><th>Vencimento</th><th>Cliente</th><th>Valor</th></tr></thead><tbody>
+        <?php foreach ($upcoming as $item): ?>
+            <tr><td><?= e(data_br($item['vencimento'])) ?></td><td><?= e($item['cliente']) ?></td><td><?= e(money($item['valor_parcela'])) ?></td></tr>
+        <?php endforeach; ?>
+        <?php if ($upcoming === []): ?><tr><td colspan="3" class="text-center text-muted py-4">Nenhum vencimento no período.</td></tr><?php endif; ?>
+        </tbody></table>
+    </div></div></div>
+</div>
+
+<script>
+const series = <?= json_encode($series, JSON_UNESCAPED_UNICODE) ?>;
+const gridColor = 'rgba(120,130,150,.15)';
+const baseOptions = { responsive: true, plugins: { legend: { labels: { color: '#6c7685' } } }, scales: { x: { ticks: { color: '#6c7685' }, grid: { color: gridColor } }, y: { ticks: { color: '#6c7685' }, grid: { color: gridColor }, beginAtZero: true } } };
+new Chart(document.getElementById('chartEmprestimos'), { type: 'bar', data: { labels: series.labels, datasets: [ { label: 'Valor emprestado', data: series.emprestimos, backgroundColor: 'rgba(31,122,140,.65)' }, { label: 'Carteira acumulada', data: series.carteira, type: 'line', borderColor: '#e9b949', tension: .3 } ] }, options: baseOptions });
+new Chart(document.getElementById('chartFinanceiro'), { type: 'line', data: { labels: series.labels, datasets: [ { label: 'Receitas', data: series.receitas, borderColor: '#198754', tension: .3 }, { label: 'Despesas', data: series.despesas, borderColor: '#dc3545', tension: .3 } ] }, options: baseOptions });
+new Chart(document.getElementById('chartPagamentos'), { type: 'bar', data: { labels: series.labels, datasets: [ { label: 'Pagamentos', data: series.pagamentos, backgroundColor: 'rgba(13,59,102,.7)' } ] }, options: baseOptions });
+new Chart(document.getElementById('chartInadimplencia'), { type: 'line', data: { labels: series.labels, datasets: [ { label: 'Inadimplência %', data: series.inadimplencia, borderColor: '#fd7e14', tension: .3 } ] }, options: baseOptions });
+</script>
