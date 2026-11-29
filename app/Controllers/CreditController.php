@@ -255,6 +255,38 @@ final class CreditController extends Controller
         $this->redirect('/solicitacoes/' . $id);
     }
 
+    /** @param array<string,mixed> $solicitacao @param array<string,mixed> $produto @return array<string,mixed>|null */
+    private function garantirAnaliseAprovada(array $solicitacao, array $produto): ?array
+    {
+        $valor = MathService::roundMoney((float) $solicitacao['valor_solicitado']);
+        $prazo = max((int) ($produto['prazo_min'] ?? 1), min((int) ($produto['prazo_max'] ?? 12), 360));
+        if ($valor <= 0 || (float) ($produto['valor_min'] ?? 0) > $valor || ((float) ($produto['valor_max'] ?? 0) > 0 && $valor > (float) $produto['valor_max'])) {
+            return null;
+        }
+        $analise = Database::fetch('SELECT * FROM analises_credito WHERE solicitacao_id = ? AND decisao = ? ORDER BY id DESC LIMIT 1', [(int) $solicitacao['id'], 'APROVADA']);
+        $justificativa = 'Aprovação registrada automaticamente na geração do empréstimo.';
+        if ($analise !== null) {
+            Database::query(
+                'UPDATE analises_credito SET valor_aprovado = ?, prazo_aprovado = ?, decisao = ?, justificativa = ?, decidido_por = ?, decidido_em = ?, updated_at = NOW() WHERE id = ?',
+                [$valor, $prazo, 'APROVADA', $justificativa, Auth::id(), date('Y-m-d H:i:s'), (int) $analise['id']]
+            );
+            $analiseId = (int) $analise['id'];
+        } else {
+            Database::query(
+                'INSERT INTO analises_credito (solicitacao_id, analista_id, capacidade_pagamento, comprometimento_renda, risco, parecer, decisao, justificativa, valor_aprovado, prazo_aprovado, nivel_autorizacao, decidido_por, decidido_em, created_at)
+                 VALUES (?, ?, ?, 0, "MEDIO", ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                [
+                    (int) $solicitacao['id'], Auth::id(), MathService::roundMoney((float) ($solicitacao['renda_faturamento'] ?? 0)),
+                    'Aprovado na geração do empréstimo.', 'APROVADA', $justificativa, $valor, $prazo,
+                    $valor >= 10000 ? 2 : 1, Auth::id(), date('Y-m-d H:i:s'),
+                ]
+            );
+            $analiseId = (int) Database::pdo()->lastInsertId();
+        }
+        Audit::registrar('aprovar', 'analise', 'analises_credito', $analiseId, ['solicitacao_id' => (int) $solicitacao['id'], 'origem' => 'geracao_emprestimo']);
+        return Database::fetch('SELECT * FROM analises_credito WHERE id = ?', [$analiseId]);
+    }
+
     public function converterEmprestimo(Request $request): void
     {
         $id = (int) $request->param('id', 0);
@@ -268,11 +300,6 @@ final class CreditController extends Controller
             $this->flash('Solicitação não está aprovada.', 'danger');
             $this->redirect('/solicitacoes');
         }
-        $analise = Database::fetch('SELECT * FROM analises_credito WHERE solicitacao_id = ? AND decisao = ? ORDER BY id DESC LIMIT 1', [$id, 'APROVADA']);
-        if (!$analise || (int) $analise['valor_aprovado'] <= 0 || (int) $analise['prazo_aprovado'] < 1) {
-            $this->flash('Análise aprovada sem valor/prazo válidos.', 'danger');
-            $this->redirect('/solicitacoes/' . $id);
-        }
         if ((int) Database::scalar('SELECT COUNT(*) FROM emprestimos WHERE solicitacao_id = ?', [$id]) > 0) {
             $this->flash('Esta solicitação já foi convertida em empréstimo.', 'warning');
             $this->redirect('/solicitacoes/' . $id);
@@ -281,6 +308,14 @@ final class CreditController extends Controller
         if (!$produto || !LegalComplianceService::canOperate($produto)) {
             $this->flash('Conversão bloqueada: produto sem validação jurídica ativa.', 'danger');
             $this->redirect('/solicitacoes/' . $id);
+        }
+        $analise = Database::fetch('SELECT * FROM analises_credito WHERE solicitacao_id = ? AND decisao = ? ORDER BY id DESC LIMIT 1', [$id, 'APROVADA']);
+        if (!$analise || (float) $analise['valor_aprovado'] <= 0 || (int) $analise['prazo_aprovado'] < 1) {
+            $analise = $this->garantirAnaliseAprovada($solicitacao, $produto);
+            if ($analise === null) {
+                $this->flash('Análise aprovada sem valor/prazo válidos.', 'danger');
+                $this->redirect('/solicitacoes/' . $id);
+            }
         }
 
         $valor = MathService::roundMoney((float) $analise['valor_aprovado']);
@@ -296,12 +331,12 @@ final class CreditController extends Controller
         $emprestimoId = Database::transaction(function () use ($solicitacao, $produto, $valor, $parcelas, $taxaMensal, $taxaAnual, $liberacao, $primeiro, $simulacao): int {
             $numero = 'EMP-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(4)));
             Database::query(
-                'INSERT INTO emprestimos (numero, cliente_id, solicitacao_id, produto_id, tipo_cliente, valor_solicitado, valor_aprovado, taxa_mensal, taxa_anual, metodo, parcelas, frequencia, data_liberacao, primeiro_vencimento, carencia_dias, valor_parcela, total_a_pagar, status, aprovado_por, aprovado_em, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                'INSERT INTO emprestimos (numero, cliente_id, solicitacao_id, produto_id, tipo_cliente, valor_solicitado, valor_aprovado, taxa_mensal, taxa_anual, metodo, parcelas, frequencia, data_liberacao, primeiro_vencimento, carencia_dias, valor_parcela, valor_juros, total_a_pagar, status, aprovado_por, aprovado_em, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
                 [
                     $numero, $solicitacao['cliente_id'], $solicitacao['id'], $produto['id'], $solicitacao['tipo_cliente'],
                     $solicitacao['valor_solicitado'], $valor, $taxaMensal, $taxaAnual, $produto['metodo'], $parcelas,
-                    'MENSAL', $liberacao, $primeiro, 0, $simulacao['parcela'], $simulacao['total'], 'LIBERADO', Auth::id(), date('Y-m-d H:i:s'),
+                    'MENSAL', $liberacao, $primeiro, 0, $simulacao['parcela'], MathService::roundMoney((float) $simulacao['juros_total']), $simulacao['total'], 'LIBERADO', Auth::id(), date('Y-m-d H:i:s'),
                 ]
             );
             $emprestimoId = (int) Database::pdo()->lastInsertId();
@@ -343,5 +378,108 @@ final class CreditController extends Controller
         Audit::registrar('editar', 'solicitacoes', 'solicitacoes', $id, ['status' => $status]);
         $this->flash('Status atualizado.');
         $this->redirect('/solicitacoes/' . $id);
+    }
+
+    public function confirmarExclusao(Request $request): void
+    {
+        $id = (int) $request->param('id', 0);
+        $this->denyIfMissing('solicitacoes', 'excluir');
+        $solicitacao = Database::fetch(
+            'SELECT s.*, c.codigo AS cliente_codigo, p.nome AS produto_nome
+             FROM solicitacoes s
+             LEFT JOIN clientes c ON c.id = s.cliente_id
+             LEFT JOIN produtos_emprestimo p ON p.id = s.produto_id
+             WHERE s.id = ?',
+            [$id]
+        );
+        if ($solicitacao === null) {
+            $this->flash('Solicitação não encontrada.', 'danger');
+            $this->redirect('/solicitacoes');
+        }
+        $this->view('admin/credito/confirmar_exclusao', [
+            'titulo' => 'Excluir solicitação de crédito',
+            'solicitacao' => $solicitacao,
+            'vinculos' => $this->vinculosSolicitacao($id),
+        ]);
+    }
+
+    public function excluir(Request $request): void
+    {
+        $id = (int) $request->param('id', 0);
+        $this->denyIfMissing('solicitacoes', 'excluir');
+        if (!$this->validateCsrf($request)) {
+            $this->flash('Token inválido.', 'danger');
+            $this->redirect('/solicitacoes/' . $id);
+        }
+        $solicitacao = Database::fetch('SELECT * FROM solicitacoes WHERE id = ?', [$id]);
+        if ($solicitacao === null) {
+            $this->flash('Solicitação não encontrada.', 'danger');
+            $this->redirect('/solicitacoes');
+        }
+        $vinculos = $this->vinculosSolicitacao($id);
+        if (($vinculos['preservados']['emprestimos'] ?? 0) > 0 && !$request->has('confirmar_vinculo')) {
+            $this->flash('Confirme o vínculo com empréstimos existentes antes de excluir.', 'danger');
+            $this->redirect('/solicitacoes/' . $id . '/confirmar-exclusao');
+        }
+
+        Database::transaction(function () use ($id, $solicitacao): void {
+            $analises = Database::fetchAll('SELECT id, decisao, valor_aprovado, prazo_aprovado FROM analises_credito WHERE solicitacao_id = ?', [$id]);
+            foreach ($analises as $analise) {
+                Audit::registrar('excluir', 'analise', 'analises_credito', (int) $analise['id'], [
+                    'motivo' => 'exclusão da solicitação ' . $solicitacao['protocolo'],
+                    'decisao' => $analise['decisao'],
+                    'valor_aprovado' => $analise['valor_aprovado'],
+                    'prazo_aprovado' => $analise['prazo_aprovado'],
+                ]);
+            }
+            $emprestimos = Database::fetchAll('SELECT id, numero FROM emprestimos WHERE solicitacao_id = ?', [$id]);
+            foreach ($emprestimos as $emprestimo) {
+                Audit::registrar('editar', 'emprestimos', 'emprestimos', (int) $emprestimo['id'], [
+                    'motivo' => 'exclusão da solicitação ' . $solicitacao['protocolo'],
+                    'solicitacao_id' => null,
+                    'numero' => $emprestimo['numero'],
+                ]);
+            }
+            Database::query('DELETE FROM solicitacoes WHERE id = ?', [$id]);
+        });
+
+        Audit::registrar('excluir', 'solicitacoes', 'solicitacoes', $id, [
+            'protocolo' => $solicitacao['protocolo'],
+            'origem' => $solicitacao['origem'],
+            'vinculos' => $vinculos,
+        ]);
+        $this->flash('Solicitação ' . $solicitacao['protocolo'] . ' excluída.' . $this->resumoExclusao($vinculos));
+        $this->redirect('/solicitacoes');
+    }
+
+    /** @return array{removidos:array<string,int>,preservados:array<string,int>} */
+    private function vinculosSolicitacao(int $id): array
+    {
+        return [
+            'removidos' => [
+                'analises de crédito' => (int) Database::scalar('SELECT COUNT(*) FROM analises_credito WHERE solicitacao_id = ?', [$id]),
+            ],
+            'preservados' => [
+                'emprestimos' => (int) Database::scalar('SELECT COUNT(*) FROM emprestimos WHERE solicitacao_id = ?', [$id]),
+                'parcelas' => (int) Database::scalar('SELECT COUNT(*) FROM parcelas WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE solicitacao_id = ?)', [$id]),
+                'contratos' => (int) Database::scalar('SELECT COUNT(*) FROM contratos WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE solicitacao_id = ?)', [$id]),
+                'pagamentos' => (int) Database::scalar('SELECT COUNT(*) FROM pagamentos WHERE emprestimo_id IN (SELECT id FROM emprestimos WHERE solicitacao_id = ?)', [$id]),
+            ],
+        ];
+    }
+
+    /** @param array{removidos:array<string,int>,preservados:array<string,int>} $vinculos */
+    private function resumoExclusao(array $vinculos): string
+    {
+        $removidos = [];
+        foreach ($vinculos['removidos'] as $rotulo => $quantidade) {
+            if ($quantidade > 0) {
+                $removidos[] = $quantidade . ' ' . $rotulo;
+            }
+        }
+        if ($removidos === []) {
+            return '';
+        }
+        return ' Também foram excluídos: ' . implode(', ', $removidos) . '.';
     }
 }

@@ -85,10 +85,18 @@ final class Database
         if ($data === []) {
             return 0;
         }
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+            throw new \InvalidArgumentException('Nome de tabela inválido.');
+        }
+        $primaryKey = 'id';
+        $keys = self::fetchAll("SHOW KEYS FROM {$table} WHERE Key_name = 'PRIMARY'");
+        if ($keys !== []) {
+            $primaryKey = (string) $keys[0]['Column_name'];
+        }
         $sets = implode(', ', array_map(fn($col) => "{$col} = ?", array_keys($data)));
         $params = array_values($data);
         $params[] = $id;
-        return self::query("UPDATE {$table} SET {$sets} WHERE id = ?", $params)->rowCount();
+        return self::query("UPDATE {$table} SET {$sets} WHERE {$primaryKey} = ?", $params)->rowCount();
     }
 
     public static function transaction(callable $callback): mixed

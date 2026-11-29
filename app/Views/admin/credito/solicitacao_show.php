@@ -1,7 +1,10 @@
 <?php use App\Services\DocumentValidator; ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div><h2 class="page-title"><?= e($titulo) ?></h2><div class="page-subtitle"><?= e($solicitacao['nome']) ?> · <?= e(DocumentValidator::formatar($solicitacao['cpf_cnpj'])) ?> · <?= e(money($solicitacao['valor_solicitado'])) ?></div></div>
-    <a href="<?= e(base_url('/solicitacoes')) ?>" class="btn btn-outline-secondary">Voltar</a>
+    <div class="d-flex gap-2">
+        <?php if (can('clientes', 'ver') && !empty($solicitacao['cliente_id'])): ?><a href="<?= e(base_url('/clientes/' . (int) $solicitacao['cliente_id'])) ?>" class="btn btn-outline-success"><i class="bi bi-person me-1"></i>Ver cliente</a><?php elseif (can('clientes', 'criar')): ?><a href="<?= e(base_url('/clientes/novo?solicitacao_id=' . (int) $solicitacao['id'])) ?>" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Importar para cliente</a><?php endif; ?>
+        <a href="<?= e(base_url('/solicitacoes')) ?>" class="btn btn-outline-secondary">Voltar</a>
+    </div>
 </div>
 <div class="row g-3">
 <div class="col-lg-4"><div class="card card-erp h-100"><div class="card-header">Resumo</div><div class="card-body">
@@ -53,9 +56,9 @@
 </div></div>
 <?php endif; ?>
 <div class="card card-erp mt-3"><div class="card-header">Empréstimos gerados</div><div class="card-body">
-<table class="table table-sm"><thead><tr><th>Número</th><th>Valor</th><th>Parcelas</th><th>Status</th></tr></thead><tbody>
-<?php foreach ($emprestimos as $e): ?><tr><td><a href="<?= e(base_url('/emprestimos/' . $e['id'])) ?>"><?= e($e['numero']) ?></a></td><td><?= e(money($e['valor_aprovado'])) ?></td><td><?= (int) $e['parcelas'] ?></td><td><?= e($e['status']) ?></td></tr><?php endforeach; ?>
-<?php if ($emprestimos === [] && $solicitacao['status'] === 'APROVADA' && can('emprestimos', 'criar')): ?><tr><td colspan="4"><form method="post" action="<?= e(base_url('/solicitacoes/' . $solicitacao['id'] . '/converter')) ?>"><?= csrf_field() ?><button class="btn btn-success">Gerar empréstimo e parcelas</button></form></td></tr><?php endif; ?>
+<table class="table table-sm"><thead><tr><th>Número</th><th>Valor</th><th>Juros</th><th>Parcelas</th><th>Status</th></tr></thead><tbody>
+<?php foreach ($emprestimos as $e): ?><tr><td><a href="<?= e(base_url('/emprestimos/' . $e['id'])) ?>"><?= e($e['numero']) ?></a></td><td><?= e(money($e['valor_aprovado'])) ?></td><td><?= e(money($e['valor_juros'] ?? 0)) ?></td><td><?= (int) $e['parcelas'] ?></td><td><?= e($e['status']) ?></td></tr><?php endforeach; ?>
+<?php if ($emprestimos === [] && $solicitacao['status'] === 'APROVADA' && can('emprestimos', 'criar')): ?><tr><td colspan="5"><form method="post" action="<?= e(base_url('/solicitacoes/' . $solicitacao['id'] . '/converter')) ?>"><?= csrf_field() ?><button class="btn btn-success">Gerar empréstimo e parcelas</button></form></td></tr><?php endif; ?>
 <?php if ($emprestimos === [] && !($solicitacao['status'] === 'APROVADA' && can('emprestimos', 'criar'))): ?><tr><td colspan="4" class="text-muted">Nenhum empréstimo gerado.</td></tr><?php endif; ?>
 </tbody></table>
 </div></div>

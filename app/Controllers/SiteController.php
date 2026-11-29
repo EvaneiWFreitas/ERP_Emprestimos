@@ -254,6 +254,7 @@ final class SiteController extends Controller
             'site_secao_noticias' => '1',
             'site_secao_contato' => '1',
             'logo_path' => '',
+            'favicon_path' => '',
             'aviso_legal' => 'Condições informativas sujeitas a análise de crédito, enquadramento legal e assinatura de contrato.',
             'politica_privacidade' => 'Dados pessoais utilizados apenas para análise e gestão de crédito, conforme a LGPD.',
             'termos_uso' => 'O uso do site não garante aprovação de crédito; as informações fornecidas devem ser verdadeiras.',

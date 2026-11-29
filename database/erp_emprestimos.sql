@@ -235,6 +235,7 @@ CREATE TABLE IF NOT EXISTS emprestimos (
     primeiro_vencimento DATE NOT NULL,
     carencia_dias INT NOT NULL DEFAULT 0,
     valor_parcela DECIMAL(15,2) NOT NULL DEFAULT 0,
+    valor_juros DECIMAL(15,2) NOT NULL DEFAULT 0,
     total_a_pagar DECIMAL(15,2) NOT NULL DEFAULT 0,
     garantias TEXT NULL,
     observacoes TEXT NULL,

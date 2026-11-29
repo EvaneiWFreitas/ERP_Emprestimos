@@ -1,9 +1,14 @@
+<?php
+$nomeSistema = e(config('site_titulo', config('empresa_nome_fantasia', 'ERP Empréstimos')));
+$favicon = (string) config('favicon_path', '');
+?>
 <!doctype html>
 <html lang="pt-br" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titulo) ?> - ERP Empréstimos</title>
+    <title><?= e($titulo) ?> - <?= $nomeSistema ?></title>
+    <?php if ($favicon !== ''): ?><link rel="icon" href="<?= e(asset($favicon)) ?>"><?php endif; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -22,7 +27,7 @@
             <div class="text-center mb-4">
                 <?php $logo = (string) config('logo_path', ''); ?>
                 <?php if ($logo !== ''): ?><img src="<?= e(asset($logo)) ?>" alt="Logo" class="mb-3" style="max-height:52px"><?php endif; ?>
-                <div class="brand fs-4"><i class="bi bi-bank2"></i> ERP Empréstimos</div>
+                <div class="brand fs-4"><i class="bi bi-bank2"></i> <?= $nomeSistema ?></div>
                 <div class="text-muted small">Área administrativa</div>
             </div>
             <?= $conteudo ?>

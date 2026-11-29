@@ -56,11 +56,27 @@ final class ClienteController extends Controller
             $this->flash('Cliente não encontrado.', 'danger');
             $this->redirect('/clientes');
         }
+
+        $solicitacaoId = 0;
+        $importado = [];
+        if ($id === 0) {
+            $solicitacaoId = (int) $request->input('solicitacao_id', 0);
+            $solicitacao = $solicitacaoId > 0
+                ? Database::fetch('SELECT * FROM solicitacoes WHERE id = ?', [$solicitacaoId])
+                : null;
+            if ($solicitacao) {
+                $importado = $this->dadosImportados($solicitacao);
+            } else {
+                $solicitacaoId = 0;
+            }
+        }
+
         $this->view('admin/clientes/form', [
             'titulo' => $id > 0 ? 'Editar cliente' : 'Novo cliente',
-            'cliente' => $cliente ?? [],
-            'pf' => $pf ?? [],
-            'pj' => $pj ?? [],
+            'cliente' => array_merge($importado['cliente'] ?? [], $cliente ?? []),
+            'pf' => array_merge($importado['pf'] ?? [], $pf ?? []),
+            'pj' => array_merge($importado['pj'] ?? [], $pj ?? []),
+            'solicitacaoId' => $solicitacaoId,
         ]);
     }
 
@@ -68,6 +84,7 @@ final class ClienteController extends Controller
     {
         $id = (int) $request->input('id', 0);
         $this->denyIfMissing('clientes', $id > 0 ? 'editar' : 'criar');
+        $solicitacaoId = (int) $request->input('solicitacao_id', 0);
         if (!$this->validateCsrf($request)) {
             $this->flash('Token inválido.', 'danger');
             $this->redirect('/clientes');
@@ -180,9 +197,17 @@ final class ClienteController extends Controller
             return $id;
         });
 
-        Audit::registrar($id > 0 ? 'editar' : 'criar', 'clientes', 'clientes', $clienteId, ['tipo' => $tipo]);
+        $vinculado = false;
+        if ($solicitacaoId > 0 && $id === 0) {
+            $vinculado = Database::query(
+                'UPDATE solicitacoes SET cliente_id = ?, updated_at = NOW() WHERE id = ? AND cliente_id IS NULL',
+                [$clienteId, $solicitacaoId]
+            )->rowCount() > 0;
+        }
+
+        Audit::registrar($id > 0 ? 'editar' : 'criar', 'clientes', 'clientes', $clienteId, ['tipo' => $tipo, 'solicitacao_id' => $vinculado ? $solicitacaoId : null]);
         clear_old();
-        $this->flash('Cliente salvo com sucesso.');
+        $this->flash($vinculado ? 'Cliente salvo e vinculado à solicitação.' : 'Cliente salvo com sucesso.');
         $this->redirect('/clientes/' . $clienteId);
     }
 
@@ -401,6 +426,44 @@ final class ClienteController extends Controller
             $this->flash('Não foi possível excluir o cliente: ' . $e->getMessage(), 'danger');
         }
         $this->redirect('/clientes');
+    }
+
+    private function dadosImportados(array $solicitacao): array
+    {
+        $tipo = in_array((string) ($solicitacao['tipo_cliente'] ?? ''), ['PF', 'PJ'], true)
+            ? (string) $solicitacao['tipo_cliente']
+            : 'PF';
+        $observacoes = ['Importado da solicitação ' . ($solicitacao['protocolo'] ?? '')];
+        if (!empty($solicitacao['finalidade'])) {
+            $observacoes[] = 'Finalidade: ' . $solicitacao['finalidade'];
+        }
+        if (!empty($solicitacao['observacoes'])) {
+            $observacoes[] = 'Mensagem: ' . $solicitacao['observacoes'];
+        }
+
+        return [
+            'cliente' => [
+                'tipo' => $tipo,
+                'nome' => (string) ($solicitacao['nome'] ?? ''),
+                'cpf_cnpj' => (string) ($solicitacao['cpf_cnpj'] ?? ''),
+                'email' => (string) ($solicitacao['email'] ?? ''),
+                'telefone' => (string) ($solicitacao['telefone'] ?? ''),
+                'status' => 'ativo',
+                'observacoes' => implode(' | ', $observacoes),
+            ],
+            'pf' => $tipo === 'PF'
+                ? [
+                    'nome_completo' => (string) ($solicitacao['nome'] ?? ''),
+                    'renda_mensal' => (float) ($solicitacao['renda_faturamento'] ?? 0),
+                ]
+                : [],
+            'pj' => $tipo === 'PJ'
+                ? [
+                    'razao_social' => (string) ($solicitacao['nome'] ?? ''),
+                    'faturamento_mensal' => (float) ($solicitacao['renda_faturamento'] ?? 0),
+                ]
+                : [],
+        ];
     }
 
     private function vinculos(int $id): array

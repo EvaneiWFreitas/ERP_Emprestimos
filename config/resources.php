@@ -251,9 +251,9 @@ return [
         'modulo' => 'financeiro',
         'ordem' => 'data DESC, id DESC',
         'colunas' => ['data', 'tipo', 'descricao', 'valor', 'categoria'],
-        'somenteLeitura' => true,
+        'somenteLeitura' => false,
         'campos' => [
-            'tipo' => ['label' => 'Tipo', 'tipo' => 'select', 'opcoes' => ['ENTRADA' => 'Entrada', 'SAIDA' => 'Saída', 'TRANSFERENCIA' => 'Transferência']],
+            'tipo' => ['label' => 'Tipo', 'tipo' => 'select', 'required' => true, 'opcoes' => ['ENTRADA' => 'Entrada', 'SAIDA' => 'Saída', 'TRANSFERENCIA' => 'Transferência']],
             'valor' => ['label' => 'Valor', 'tipo' => 'decimal', 'required' => true],
             'data' => ['label' => 'Data', 'tipo' => 'date', 'required' => true],
             'descricao' => ['label' => 'Descrição', 'tipo' => 'text', 'required' => true],

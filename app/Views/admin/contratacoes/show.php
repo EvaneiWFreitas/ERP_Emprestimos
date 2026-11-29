@@ -2,6 +2,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div><h2 class="page-title"><?= e($titulo) ?></h2><div class="page-subtitle">Enviada em <?= e(data_br($row['created_at'])) ?> · origem site público</div></div>
     <div class="d-flex gap-2">
+        <?php if (can('clientes', 'ver') && !empty($row['cliente_id'])): ?><a href="<?= e(base_url('/clientes/' . (int) $row['cliente_id'])) ?>" class="btn btn-outline-success"><i class="bi bi-person me-1"></i>Ver cliente</a><?php elseif (can('clientes', 'criar')): ?><a href="<?= e(base_url('/clientes/novo?solicitacao_id=' . (int) $row['id'])) ?>" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Importar para cliente</a><?php endif; ?>
         <?php if (can('solicitacoes', 'editar')): ?><a href="<?= e(base_url('/contratacoes-online/' . $row['id'] . '/editar')) ?>" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Editar</a><?php endif; ?>
         <a href="<?= e(base_url('/contratacoes-online')) ?>" class="btn btn-outline-secondary">Voltar</a>
     </div>

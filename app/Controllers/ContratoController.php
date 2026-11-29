@@ -89,7 +89,7 @@ final class ContratoController extends Controller
             $this->redirect('/contratos');
         }
         $pdf = new \TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-        $pdf->SetCreator('ERP Empréstimos');
+        $pdf->SetCreator((string) config('site_titulo', 'ERP Empréstimos'));
         $pdf->SetTitle('Contrato ' . $contrato['numero']);
         $pdf->SetMargins(18, 18, 18);
         $pdf->setAutoPageBreak(true, 16);

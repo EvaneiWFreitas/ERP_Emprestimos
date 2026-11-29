@@ -121,3 +121,31 @@ Stack trace:
 [29-Nov-2026 08:28:18 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
 [29-Nov-2026 08:33:02 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
 [29-Nov-2026 08:38:14 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:44:22 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:50:13 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:50:13 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 08:55:16 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:04:23 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:04:23 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:33:51 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:33:51 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:38:24 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 09:38:48 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 09:39:23 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:39:23 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:40:19 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 09:41:28 America/Sao_Paulo] Exceção não tratada: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'id' in 'WHERE' em C:\xampp\htdocs\ERP_Emprestimos\app\Core\Database.php:62
+[29-Nov-2026 09:45:27 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:45:27 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:56:30 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 09:56:30 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:01:56 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:09:08 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:09:08 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:18:41 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:18:41 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[29-Nov-2026 10:18:49 America/Sao_Paulo] PHP Warning:  Undefined variable $fantasia in C:\xampp\htdocs\ERP_Emprestimos\app\Views\layouts\admin.php on line 25
+[29-Nov-2026 10:18:49 America/Sao_Paulo] PHP Warning:  Undefined variable $fantasia in C:\xampp\htdocs\ERP_Emprestimos\app\Views\layouts\admin.php on line 43
+[29-Nov-2026 10:18:54 America/Sao_Paulo] PHP Warning:  Undefined variable $fantasia in C:\xampp\htdocs\ERP_Emprestimos\app\Views\layouts\admin.php on line 44
+[29-Nov-2026 10:18:59 America/Sao_Paulo] PHP Warning:  Undefined variable $fantasia in C:\xampp\htdocs\ERP_Emprestimos\app\Views\layouts\admin.php on line 44
+[29-Nov-2026 10:24:04 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.

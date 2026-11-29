@@ -14,6 +14,7 @@
 <p><strong>Método:</strong> <?= e($emprestimo['metodo']) ?> · <strong>Parcelas:</strong> <?= (int) $emprestimo['parcelas'] ?></p>
 <p><strong>Liberação:</strong> <?= e(data_br($emprestimo['data_liberacao'])) ?> · <strong>1º venc.:</strong> <?= e(data_br($emprestimo['primeiro_vencimento'])) ?></p>
 <p><strong>Valor da parcela:</strong> <?= e(money($emprestimo['valor_parcela'])) ?></p>
+<p><strong>Juros contratuais:</strong> <?= e(money($emprestimo['valor_juros'] ?? 0)) ?></p>
 <p><strong>Total a pagar:</strong> <?= e(money($emprestimo['total_a_pagar'])) ?></p>
 <p><strong>Total pago:</strong> <?= e(money($totalPago)) ?></p>
 <p><strong>Saldo em aberto:</strong> <?= e(money($saldo)) ?></p>

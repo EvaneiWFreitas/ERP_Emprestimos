@@ -6,8 +6,9 @@
 $primary = e(config('cor_primaria', '#0d3b66'));
 $secondary = e(config('cor_secundaria', '#1f7a8c'));
 $accent = e(config('cor_acento', '#e9b949'));
-$fantasia = e(config('empresa_nome_fantasia', 'ERP Empréstimos'));
+$nomeSistema = e(config('site_titulo', config('empresa_nome_fantasia', 'ERP Empréstimos')));
 $logo = (string) config('logo_path', '');
+$favicon = (string) config('favicon_path', '');
 $notificacoes = 0;
 try {
     $notificacoes = (int) \App\Core\Database::scalar('SELECT COUNT(*) FROM notificacoes WHERE lida = 0 AND (usuario_id IS NULL OR usuario_id = ?)', [\App\Core\Auth::id() ?? 0]);
@@ -21,7 +22,8 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e(\App\Core\Auth::csrfToken()) ?>">
-    <title><?= e($titulo) ?> - <?= $fantasia ?></title>
+    <title><?= e($titulo) ?> - <?= $nomeSistema ?></title>
+    <?php if ($favicon !== ''): ?><link rel="icon" href="<?= e(asset($favicon)) ?>"><?php endif; ?>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -39,7 +41,7 @@ try {
             <?php else: ?>
                 <i class="bi bi-bank2 fs-3 me-2"></i>
             <?php endif; ?>
-            <span><?= $fantasia ?></span>
+            <span><?= $nomeSistema ?></span>
         </div>
         <nav class="sidebar-nav">
             <?php
@@ -61,6 +63,7 @@ try {
                 ['/relatorios', 'bi-bar-chart-line', 'Relatórios', can('relatorios', 'ver')],
                 ['/gerenciar/produtos', 'bi-tags', 'Produtos e taxas', can('configuracoes', 'ver')],
                 ['/site-admin', 'bi-globe', 'Site público', can('site', 'ver')],
+                ['/site-admin/identidade', 'bi-palette', 'Identidade do site', can('site', 'ver')],
                 ['/usuarios', 'bi-person-badge', 'Usuários', can('usuarios', 'ver')],
                 ['/configuracoes', 'bi-gear', 'Configurações', can('configuracoes', 'ver')],
                 ['/licenciamento', 'bi-key', 'Licenciamento do sistema', can('licenciamento', 'ver')],

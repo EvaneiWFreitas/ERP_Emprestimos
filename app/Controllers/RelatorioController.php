@@ -64,7 +64,7 @@ final class RelatorioController extends Controller
         }
 
         $pdf = new \TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
-        $pdf->SetCreator('ERP Empréstimos');
+        $pdf->SetCreator((string) config('site_titulo', 'ERP Empréstimos'));
         $pdf->SetTitle(self::TIPOS[$tipo]);
         $pdf->SetMargins(10, 15, 10);
         $pdf->setAutoPageBreak(true, 12);

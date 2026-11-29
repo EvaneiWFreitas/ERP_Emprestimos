@@ -1,6 +1,7 @@
 <?php
 $id = (int) ($cliente['id'] ?? 0);
 $tipo = old('tipo', $cliente['tipo'] ?? 'PF');
+$solicitacaoId = (int) old('solicitacao_id', $solicitacaoId ?? 0);
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div><h2 class="page-title"><?= e($titulo) ?></h2><div class="page-subtitle">Validação de CPF/CNPJ no servidor antes de salvar.</div></div>
@@ -9,6 +10,7 @@ $tipo = old('tipo', $cliente['tipo'] ?? 'PF');
 <div class="card card-erp"><div class="card-body">
 <form method="post" action="<?= e(base_url('/clientes/salvar')) ?>">
     <?= csrf_field() ?><input type="hidden" name="id" value="<?= $id ?>">
+    <?php if ($solicitacaoId > 0): ?><input type="hidden" name="solicitacao_id" value="<?= $solicitacaoId ?>"><div class="alert alert-info">Dados importados da solicitação. Confira antes de salvar; o cliente será vinculado a ela.</div><?php endif; ?>
     <div class="row g-3">
         <div class="col-md-3"><label class="form-label">Tipo *</label><select class="form-select" name="tipo" id="tipoCliente" required><option value="PF" <?= $tipo === 'PF' ? 'selected' : '' ?>>Pessoa física</option><option value="PJ" <?= $tipo === 'PJ' ? 'selected' : '' ?>>Pessoa jurídica</option></select></div>
         <div class="col-md-5"><label class="form-label" id="labelNome">Nome completo *</label><input class="form-control" name="nome" value="<?= e(old('nome', $cliente['nome'] ?? '')) ?>" required></div>

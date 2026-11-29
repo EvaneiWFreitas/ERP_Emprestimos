@@ -259,12 +259,13 @@ final class RenegociacaoController extends Controller
             }
             Database::query(
                 "UPDATE emprestimos SET valor_aprovado = ?, parcelas = ?, valor_parcela = ?,
-                 total_a_pagar = ?, primeiro_vencimento = ?, status = 'RENEGOCIADO', updated_at = NOW()
+                 valor_juros = ?, total_a_pagar = ?, primeiro_vencimento = ?, status = 'RENEGOCIADO', updated_at = NOW()
                  WHERE id = ?",
                 [
                     MathService::roundMoney((float) $plano['base']),
                     (int) $renegociacao['parcelas'],
                     MathService::roundMoney((float) $plano['parcela']),
+                    MathService::roundMoney((float) $plano['juros_total']),
                     MathService::roundMoney((float) $plano['total']),
                     (string) $renegociacao['novo_vencimento'],
                     (int) $emprestimo['id'],

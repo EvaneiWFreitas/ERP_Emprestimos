@@ -5,6 +5,7 @@ $cfgSite = $configSite ?? [];
 $siteTitulo = (string) ($cfgSite['site_titulo'] ?? config('site_titulo', 'ERP Empréstimos'));
 $siteDescricao = (string) ($cfgSite['site_descricao'] ?? config('site_descricao', 'Crédito com transparência e segurança'));
 $logoPath = (string) ($cfgSite['logo_path'] ?? config('logo_path', ''));
+$faviconPath = (string) ($cfgSite['favicon_path'] ?? config('favicon_path', ''));
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -12,6 +13,7 @@ $logoPath = (string) ($cfgSite['logo_path'] ?? config('logo_path', ''));
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($titulo ?? $siteTitulo) ?></title>
+<?php if ($faviconPath !== ''): ?><link rel="icon" href="<?= e(asset($faviconPath)) ?>"><?php endif; ?>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="<?= e(asset('css/app.css')) ?>" rel="stylesheet">

@@ -145,7 +145,9 @@ final class GenericController extends Controller
                     continue;
                 }
             }
-            if ($type === 'decimal' || $type === 'number') {
+            if ($type === 'select' && $raw === '') {
+                $data[$field] = null;
+            } elseif ($type === 'decimal' || $type === 'number') {
                 if ($raw !== '' && !is_numeric($raw)) {
                     $errors[] = "{$config['label']} deve ser numérico.";
                     continue;

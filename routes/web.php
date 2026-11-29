@@ -68,6 +68,8 @@ $router->post('/solicitacoes/{id}', [CreditController::class, 'show'], [AuthMidd
 $router->post('/solicitacoes/{id}/analisar', [CreditController::class, 'analisar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/converter', [CreditController::class, 'converterEmprestimo'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->post('/solicitacoes/{id}/status', [CreditController::class, 'atualizarStatus'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
+$router->get('/solicitacoes/{id}/confirmar-exclusao', [CreditController::class, 'confirmarExclusao'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/solicitacoes/{id}/excluir', [CreditController::class, 'excluir'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 
 $router->get('/contratacoes-online', [ContratacaoOnlineController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
 $router->get('/contratacoes-online/{id}/editar', [ContratacaoOnlineController::class, 'edit'], [AuthMiddleware::class, LicenseMiddleware::class]);
@@ -147,6 +149,8 @@ $router->post('/contratos/gerar', [ContratoController::class, 'gerar'], [AuthMid
 $router->post('/contratos/{id}/assinar', [ContratoController::class, 'assinar'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 
 $router->get('/site-admin', [SiteAdminController::class, 'index'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->get('/site-admin/identidade', [SiteAdminController::class, 'identidade'], [AuthMiddleware::class, LicenseMiddleware::class]);
+$router->post('/site-admin/identidade/salvar', [SiteAdminController::class, 'salvarIdentidade'], [AuthMiddleware::class, LicenseMiddleware::class, CsrfMiddleware::class]);
 $router->get('/configuracoes', function () {
     header('Location: ' . base_url('/gerenciar/configuracoes'));
     exit;

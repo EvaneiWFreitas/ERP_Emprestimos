@@ -60,7 +60,7 @@ final class AuthController extends Controller
             $link = base_url('/redefinir/' . $token);
             $html = "<p>Olá, " . e($user['nome']) . ".</p><p>Recebemos uma solicitação de redefinição de senha.</p>"
                 . "<p><a href=\"" . e($link) . "\">Redefinir senha</a></p><p>Este link expira em 30 minutos.</p>";
-            if (!MailService::send($email, 'Redefinição de senha - ERP Empréstimos', $html)) {
+            if (!MailService::send($email, 'Redefinição de senha - ' . config('site_titulo', 'ERP Empréstimos'), $html)) {
                 error_log('Recuperação solicitada, mas e-mail não enviado para ' . $email);
             }
             Audit::registrar('recuperacao_senha', 'seguranca', 'usuarios', (int) $user['id']);

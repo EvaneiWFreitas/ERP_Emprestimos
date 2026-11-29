@@ -8,7 +8,7 @@ final class View
 {
     public static function render(string $template, array $data = [], string $layout = 'admin'): void
     {
-        $data['titulo'] ??= 'ERP Empréstimos';
+        $data['titulo'] ??= (string) config('site_titulo', 'ERP Empréstimos');
         $data['flash'] = self::flash();
         $content = self::renderTemplate($template, $data);
 

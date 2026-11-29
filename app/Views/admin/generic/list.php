@@ -39,11 +39,11 @@
                         <td class="text-end text-nowrap">
                             <?php if (empty($def['somenteLeitura'])): ?>
                                 <?php if (can($def['modulo'], 'editar')): ?>
-                                    <a class="btn btn-sm btn-outline-primary" href="<?= e(base_url('/gerenciar/' . $recurso . '/' . $row['id'] . '/editar')) ?>" title="Editar"><i class="bi bi-pencil"></i></a>
+                                    <a class="btn btn-sm btn-outline-primary" href="<?= e(base_url('/gerenciar/' . $recurso . '/' . $row['id'] . '/editar')) ?>" title="Editar"><i class="bi bi-pencil"></i> Editar</a>
                                 <?php endif; ?>
                                 <?php if (can($def['modulo'], 'excluir')): ?>
                                     <form method="post" class="d-inline" action="<?= e(base_url('/gerenciar/' . $recurso . '/' . $row['id'] . '/excluir')) ?>">
-                                        <?= csrf_field() ?><button class="btn btn-sm btn-outline-danger" data-confirm="Excluir este registro?" title="Excluir"><i class="bi bi-trash"></i></button>
+                                        <?= csrf_field() ?><button class="btn btn-sm btn-outline-danger" data-confirm="Excluir este registro?" title="Excluir"><i class="bi bi-trash"></i> Excluir</button>
                                     </form>
                                 <?php endif; ?>
                             <?php else: ?>

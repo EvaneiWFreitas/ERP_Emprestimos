@@ -55,6 +55,7 @@ INSERT IGNORE INTO configuracoes (chave, valor, grupo, descricao) VALUES
  ('empresa_email','contato@exemplo.local','empresa','E-mail'),
  ('empresa_whatsapp','5500000000000','empresa','WhatsApp em formato internacional'),
  ('logo_path','','identidade','Caminho do logotipo'),
+ ('favicon_path','','identidade','Caminho do ícone da aba do navegador'),
  ('cor_primaria','#0d3b66','identidade','Cor primária'),
  ('cor_secundaria','#1f7a8c','identidade','Cor secundária'),
  ('cor_acento','#e9b949','identidade','Cor de destaque'),
