@@ -79,17 +79,26 @@ final class SiteController extends Controller
         $produto = Database::fetch('SELECT * FROM produtos_emprestimo WHERE id = ? AND ativo = 1 AND site_ativo = 1', [$produtoId]);
         $valor = MathService::roundMoney((float) $request->input('valor', 0));
         $parcelas = max(1, min(360, (int) $request->input('parcelas', 12)));
+        $jurosAdicionais = max(0.0, min(100.0, (float) $request->input('juros_adicionais', 0)));
+        $taxaMensal = ($produto ? (float) $produto['taxa_mensal'] : 0.0) + $jurosAdicionais;
         $simulacao = null;
         if ($produto && LegalComplianceService::canOperate($produto)) {
             $erros = [];
             if ((float) ($produto['valor_min'] ?? 0) > 0 && $valor < (float) $produto['valor_min']) $erros[] = 'Valor abaixo do mínimo.';
             if ((float) ($produto['valor_max'] ?? 0) > 0 && $valor > (float) $produto['valor_max']) $erros[] = 'Valor acima do máximo.';
             if ($parcelas < (int) ($produto['prazo_min'] ?? 1) || $parcelas > (int) ($produto['prazo_max'] ?? 360)) $erros[] = 'Prazo fora dos limites.';
+            $erros = array_merge($erros, LegalComplianceService::validateProduct($this->produtoComTaxa($produto, $taxaMensal)));
             if ($erros !== []) {
                 $this->flash(implode(' ', $erros), 'danger');
             } else {
-                $simulacao = AmortizationService::simulate($valor, (float) $produto['taxa_mensal'], $parcelas, (string) $produto['metodo'], 'MENSAL', 0);
-                $simulacao['entrada'] = ['produto' => $produto, 'valor' => $valor, 'parcelas' => $parcelas];
+                $simulacao = AmortizationService::simulate($valor, $taxaMensal, $parcelas, (string) $produto['metodo'], 'MENSAL', 0);
+                $simulacao['entrada'] = [
+                    'produto' => $produto,
+                    'valor' => $valor,
+                    'parcelas' => $parcelas,
+                    'juros_adicionais' => $jurosAdicionais,
+                    'taxa_mensal' => $taxaMensal,
+                ];
             }
         } else {
             $this->flash('Simulação indisponível para este produto.', 'danger');
@@ -232,6 +241,13 @@ final class SiteController extends Controller
         }
         $this->flash('Solicitação ' . $protocolo . ' enviada. Nossa equipe entrará em contato pelo e-mail informado.');
         $this->redirect('/site#contratacao');
+    }
+
+    private function produtoComTaxa(array $produto, float $taxaMensal): array
+    {
+        $produto['taxa_mensal'] = MathService::roundMoney($taxaMensal);
+        $produto['taxa_anual'] = MathService::roundMoney((pow(1 + $taxaMensal / 100, 12) - 1) * 100);
+        return $produto;
     }
 
     private function configSite(): array
