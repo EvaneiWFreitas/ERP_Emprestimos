@@ -10,7 +10,7 @@ use App\Core\Router;
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 define('ROOT_PATH', dirname(__DIR__) . DIRECTORY_SEPARATOR);
-define('BASE_URL', rtrim(str_replace('\\', '/', dirname(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '')))), '/'));
+define('BASE_URL', rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? ''))), '/'));
 
 Env::load(ROOT_PATH . '.env');
 require ROOT_PATH . 'app/Helpers/functions.php';

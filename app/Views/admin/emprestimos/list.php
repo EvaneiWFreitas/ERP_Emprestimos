@@ -17,6 +17,7 @@
 <td><?= e(data_br($row['data_liberacao'])) ?></td>
 <td><span class="badge bg-<?= in_array($row['status'], ['LIBERADO', 'QUITADO'], true) ? 'success' : ($row['status'] === 'CANCELADO' ? 'secondary' : 'warning') ?>"><?= e($row['status']) ?></span></td>
 <td class="text-nowrap">
+<?php if (can('emprestimos', 'ver')): ?><a href="<?= e(base_url('/emprestimos/' . $row['id'])) ?>" class="btn btn-sm btn-outline-info me-1" title="Ver todas as informações"><i class="bi bi-eye me-1"></i>Ver</a><?php endif; ?>
 <?php if (can('emprestimos', 'editar')): ?><a href="<?= e(base_url('/emprestimos/' . $row['id'] . '/editar')) ?>" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil me-1"></i>Editar</a><?php endif; ?>
 <?php if (can('emprestimos', 'excluir')): ?><a href="<?= e(base_url('/emprestimos/' . $row['id'] . '/confirmar-exclusao')) ?>" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Excluir</a><?php endif; ?>
 </td>

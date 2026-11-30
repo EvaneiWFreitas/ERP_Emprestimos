@@ -206,3 +206,191 @@ Stack trace:
 [29-Nov-2026 15:43:32 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
 [29-Nov-2026 15:56:00 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
 [29-Nov-2026 15:56:00 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 09:58:41 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:58:43 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:58:45 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:58:47 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:58:49 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:03 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:05 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:07 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:09 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:11 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:13 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:15 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:18 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:20 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:22 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:24 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:26 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:28 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:30 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:32 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:34 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:36 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:38 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:40 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:42 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:44 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:46 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:48 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:50 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:52 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:55 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:57 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 09:59:59 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:01 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:03 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:22 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:24 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:26 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:28 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:30 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:32 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:34 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:36 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:38 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:40 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:48 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:50 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:52 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:54 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:56 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:00:58 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:00 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:02 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:04 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:06 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:08 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:10 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:12 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:14 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:16 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:18 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:21 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:23 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:25 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:27 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:29 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:31 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:33 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:35 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:37 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:39 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:41 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:43 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:45 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:01:47 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:05 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:07 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:09 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:11 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:13 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:15 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:17 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:19 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:21 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:24 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:26 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:28 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:30 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:32 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:34 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 10:02:36 America/Sao_Paulo] Falha de conexão com banco: SQLSTATE[HY000] [2002] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente
+[30-Nov-2026 12:12:50 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:24:26 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in Standard input code on line 5
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:25:48 America/Sao_Paulo] PHP Warning:  Undefined array key 0 in C:\Users\prWilliam Nascimento\AppData\Local\Temp\opencode\tables.php on line 6
+[30-Nov-2026 12:28:04 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 12:28:05 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 12:34:13 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 12:34:13 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 12:40:14 America/Sao_Paulo] Falha no envio de e-mail: Could not instantiate mail function.
+[30-Nov-2026 12:40:14 America/Sao_Paulo] Falha ao enviar e-mail de solicitação online para contato@exemplo.local
+[30-Nov-2026 12:40:21 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 12:45:23 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 13:34:58 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
+[30-Nov-2026 13:34:58 America/Sao_Paulo] Licença: salto temporal para frente detectado; nova referência registrada.
